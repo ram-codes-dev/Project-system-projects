@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPS_PARTNER_ROLE - PR Creation Authorization</title>
+<link rel="stylesheet" href="../assets/portal.css">
+</head>
+<body class="page g-proc">
+<div id="ph"></div>
+
+<div class="cols">
+<div>
+  <div class="card">
+    <h2><span class="num">1</span>Selection screen<span class="r">WBS - Partner Role Mapping</span></h2>
+    <div class="cb">
+      <div class="sel"><div class="sel-t">Partner role mapping to leaf WBS elements</div><div class="sel-b">
+        <div class="fld"><label for="p_pspid">Project Definition<span class="req">*</span></label><input class="in md req-in" id="p_pspid" placeholder="DM-N-AAA-001" autocomplete="off"></div>
+        <div class="fld"><label for="p_parvw">Partner Role<span class="req">*</span></label>
+          <select class="in md" id="p_parvw">
+            <option value="">Select a role</option>
+            <option value="US">User (SU01 user ID)</option>
+            <option value="PE">Personnel number</option>
+          </select>
+          <span class="hint">In SAP the list holds only the roles of the project profile's partner procedure (TCJ41 &rarr; TPAER). Here you pick the role's partner type.</span></div>
+        <div class="fld"><label for="p_parnr">User ID<span class="req">*</span></label><input class="in md" id="p_parnr" maxlength="12" autocomplete="off"><span class="hint" id="idHint">Used exactly as typed (no zero padding).</span></div>
+        <label class="chk"><input type="checkbox" id="p_test" checked> Test Run</label>
+      </div></div>
+      <div class="btns">
+        <button class="btn" type="button" id="run">Check entries</button>
+        <button class="btn ghost" type="button" id="cpt"><span class="lbl">Copy t-code</span></button>
+      </div>
+      <div id="out" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Result list (ALV)</h2>
+    <div class="cb">
+      <p>After F8, SAP lists the project's <b>leaf</b> WBS elements (no child WBS). Elements with status <span class="pill">TECO</span> <span class="pill">CLSD</span> <span class="pill">DLFL</span> are left out. Tick the rows and press <b>Save</b> (disk icon).</p>
+      <div class="tbl-wrap" style="max-height:none">
+        <table class="t">
+          <thead><tr><th>Select</th><th>Status</th><th>WBS element</th><th>Description</th><th>Level</th><th>Already mapped (role)</th><th>Result</th><th>Message</th></tr></thead>
+          <tbody>
+            <tr><td>&#9745;</td><td><span class="pill ok">&#10003;</span></td><td class="mono">&hellip;-05-01</td><td class="muted">example</td><td class="n">3</td><td></td><td>Added</td><td>ID &lt;user&gt; added as &lt;role&gt;</td></tr>
+            <tr><td>&#9745;</td><td><span class="pill">i</span></td><td class="mono">&hellip;-05-02</td><td class="muted">example</td><td class="n">3</td><td class="mono">&lt;user&gt;</td><td>Already mapped</td><td>No change</td></tr>
+            <tr class="wrn"><td>&#9745;</td><td><span class="pill wn">!</span></td><td class="mono">&hellip;-06-01</td><td class="muted">example</td><td class="n">3</td><td></td><td>Would be added</td><td>Test run - no data saved</td></tr>
+            <tr class="err"><td>&#9745;</td><td><span class="pill er">&#10005;</span></td><td class="mono">&hellip;-06-02</td><td class="muted">example</td><td class="n">3</td><td></td><td>Error</td><td>Project/WBS is locked by user &hellip; / Update not posted - check transaction SM13</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:6px">Example rows showing the possible results. The real list comes from SAP.</p>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2><span class="num">3</span>Rules</h2>
+    <div class="cb">
+      <ol class="flow">
+        <li><b>Project must exist</b><span>Otherwise: <i>Project does not exist</i>.</span></li>
+        <li><b>Role allowed for the project profile</b><span>Otherwise: <i>Partner role is not allowed for this project's profile</i>.</span></li>
+        <li><b>ID must exist</b><span>Role of type user: checked against SU01 (USR02). Role of type personnel number: numeric and present in PA0001.</span></li>
+        <li><b>Adds, never overwrites</b><span>If the ID is already mapped for that role on a WBS, it is reported and left as is. Existing partners are never changed or deleted.</span></li>
+        <li><b>Locks are respected</b><span>A WBS locked by another user is skipped with the user's name.</span></li>
+        <li><b>Saved and verified</b><span>Partner line posted with <code>PM_PARTNER_UPDATE</code>, committed, then re-read from IHPA before it is reported as <i>Added</i>.</span></li>
+      </ol>
+      <div class="note"><span class="ii"></span><div>The mapped user can then create purchase requisitions on those WBS elements. Check it in <code>CJ20N</code> &rarr; WBS &rarr; Partner tab.</div></div>
+      <details class="more"><summary>SAP screen</summary><img class="shot" src="../img/ZPS_PARTNER_ROLE.png" alt="ZPS_PARTNER_ROLE selection screen in SAP GUI"></details>
+    </div>
+  </div>
+</div>
+</div>
+<p class="foot">Source: ABAP report ZPS_WBS_PARTNER_ROLE (t-code ZPS_PARTNER_ROLE)</p>
+
+<script src="../assets/portal.js"></script>
+<script src="../assets/page.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS, $ = function (id) { return document.getElementById(id); };
+  PS.pageHeader('ZPS_PARTNER_ROLE', 'Authorise a user or employee to create purchase requisitions by mapping them as a partner on leaf WBS elements.', 'WBS - Partner Role Mapping');
+  document.querySelector('.ii').outerHTML = PS.icon('info');
+  $('cpt').addEventListener('click', function () { PS.copyText('ZPS_PARTNER_ROLE', this); });
+  $('p_pspid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+  $('p_parvw').addEventListener('change', function () {
+    $('idHint').textContent = this.value === 'PE' ? 'Numeric personnel number, e.g. 90000001.' :
+      this.value === 'US' ? 'SAP user name as in SU01 (converted to upper case).' : 'Used exactly as typed (no zero padding).';
+  });
+
+  $('run').addEventListener('click', function () {
+    var pj = $('p_pspid').value.trim(), role = $('p_parvw').value, id = $('p_parnr').value.replace(/\s/g, ''), errs = [];
+    $('p_pspid').classList.toggle('bad', !pj); $('p_parvw').classList.toggle('bad', !role);
+    if (!pj) errs.push('Enter the Project Definition.');
+    if (!role) errs.push('Select a Partner role');
+    if (!id) errs.push('Enter the ID to be mapped');
+    else if (role === 'PE' && !/^\d+$/.test(id)) errs.push('Personnel number must be numeric');
+    $('p_parnr').classList.toggle('bad', errs.some(function (e) { return /ID|Personnel/.test(e); }));
+    if (errs.length) {
+      $('out').innerHTML = '<div class="note err">' + PS.icon('warn') + '<div><ul style="margin:0;padding-left:18px">' + errs.map(function (e) { return '<li>' + PS.esc(e) + '</li>'; }).join('') + '</ul></div></div>';
+      return;
+    }
+    var shown = role === 'US' ? id.toUpperCase() : id, test = $('p_test').checked;
+    $('out').innerHTML = '<div class="note ' + (test ? '' : 'warn') + '">' + PS.icon(test ? 'info' : 'warn') + '<div>' +
+      (test ? '<b>Test run.</b> SAP lists the leaf WBS of ' + PS.esc(pj) + ' and reports <i>Would be added</i> / <i>Already mapped</i>. Nothing is saved.'
+            : '<b>Live run.</b> Ticked WBS elements of ' + PS.esc(pj) + ' get <b>' + PS.esc(shown) + '</b> added as a partner. Existing partners stay unchanged.') +
+      '</div></div><p class="muted">Enter in SAP: Project <code>' + PS.esc(pj) + '</code>, ID <code>' + PS.esc(shown) + '</code>, Test Run ' + (test ? 'ticked' : 'not ticked') + '.</p>';
+  });
+})();
+</script>
+</body>
+</html>

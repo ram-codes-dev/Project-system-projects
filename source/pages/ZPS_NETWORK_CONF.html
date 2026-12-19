@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPS_NETWORK_CONF - Activity Progress Entry</title>
+<link rel="stylesheet" href="../assets/portal.css">
+<style>
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  @media (max-width:900px){.steps3{grid-template-columns:1fr}}
+  .st{background:#fff;border:1px solid #d5dbe3;border-top:4px solid var(--m);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+  .st h3{margin:0 0 2px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .st h3 .num{width:22px;height:22px;border-radius:50%;background:var(--m);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+  .st p{margin:4px 0 8px;color:#5f6b7a;flex:1}
+  .st .tcd{font-family:Consolas,monospace;font-size:11px;color:var(--d)}
+  textarea.paste{width:100%;min-height:110px;font-family:Consolas,monospace;font-size:11px;border:1px solid #9fb3c8;border-radius:6px;padding:8px;resize:vertical}
+  textarea.paste:focus{outline:2px solid var(--m)}
+</style>
+</head>
+<body class="page g-proc">
+<div id="ph"></div>
+
+<div class="steps3">
+  <div class="st"><h3><span class="num">1</span>Excel File</h3><span class="tcd">ZPS_USER_EXCEL &middot; ZPS_DOWNLOAD_USER_DETAILS_TEMP</span>
+    <p>Download the confirmation template. Sheets: <b>HELP</b> (field help), <b>INPUT</b> (data), plus lookups for work units, quantity units and Yes/No.</p>
+    <div class="btns" style="margin:0"><button class="btn ghost" type="button" id="tpl">Download template (CSV)</button><button class="btn ghost" type="button" data-tc="ZPS_USER_EXCEL"><span class="lbl">Copy t-code</span></button></div></div>
+  <div class="st"><h3><span class="num">2</span>Excel to TSV Conversion</h3><span class="tcd">ZPS_EXCEL_TSV &middot; ZEXCEL_TO_TSV_REARRANGE</span>
+    <p>Columns are matched by header and re-ordered into the upload layout. Yes/No becomes X/blank and dates become YYYYMMDD. You can also do this below in the browser.</p>
+    <div class="btns" style="margin:0"><a class="btn ghost" href="#conv">Convert here</a><button class="btn ghost" type="button" data-tc="ZPS_EXCEL_TSV"><span class="lbl">Copy t-code</span></button></div></div>
+  <div class="st"><h3><span class="num">3</span>Network Confirmation</h3><span class="tcd">ZPS_NETWORK_ACTIVITY &middot; ZBAPI_UPLOAD_NETWORK_CONF</span>
+    <p>Upload the TSV. Each network is checked, then confirmations are posted with <code>BAPI_NETWORK_CONF_ADD</code>. Use <i>Test run</i> first; nothing is saved then.</p>
+    <div class="btns" style="margin:0"><button class="btn ghost" type="button" data-tc="ZPS_NETWORK_ACTIVITY"><span class="lbl">Copy t-code</span></button></div></div>
+</div>
+
+<div class="cols">
+<div>
+  <div class="card" id="conv">
+    <h2><span class="num">2</span>Convert and check confirmations<span class="r">runs in your browser, nothing is uploaded</span></h2>
+    <div class="cb">
+      <p>Copy the filled rows of the <b>INPUT</b> sheet in Excel, <b>including the header row</b>, and paste them here. You can also load the sheet saved as CSV / TSV.</p>
+      <textarea class="paste" id="paste" placeholder="Network&#9;Activity&#9;Personnel Number&#9;Posting Date&#9;Actual Work&#9;..." spellcheck="false"></textarea>
+      <div class="btns">
+        <button class="btn" type="button" id="go">Convert</button>
+        <label class="btn ghost" style="cursor:pointer"><input type="file" id="file" accept=".csv,.tsv,.txt" hidden>Load CSV / TSV</label>
+        <button class="btn ghost" type="button" id="clr">Clear</button>
+      </div>
+      <div id="out" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+<div>
+  <div class="card">
+    <h2>Template columns<span class="r">* = mandatory</span></h2>
+    <div class="cb" id="cols"></div>
+  </div>
+  <div class="card">
+    <h2>Upload checks (step 3)</h2>
+    <div class="cb">
+      <ul style="margin:0;padding-left:18px">
+        <li><i>Activity is mandatory.</i> &middot; <i>Personnel number is mandatory.</i> &middot; <i>Personnel number must contain 8 numeric digits.</i></li>
+        <li>Each network is checked with <code>BAPI_NETWORK_EXISTENCECHECK</code> before posting.</li>
+        <li>Work is posted in the given ISO unit (default <code>H</code>).</li>
+        <li>Test run: <i>Test run successful. No database update performed.</i> Real run: <code>BAPI_PS_PRECOMMIT</code> + commit, then <i>Network confirmation posted successfully.</i></li>
+        <li>The log shows line, network, activity, message type and text for every row.</li>
+      </ul>
+      <p class="muted" style="margin-top:8px">Verify in SAP: <code>CN46N</code> network info system, <code>CN47N</code> activity details, <code>CN48N</code> confirmations.</p>
+      <details class="more"><summary>SAP screen</summary><img class="shot" src="../img/ZPS_NETWORK_CONF.png" alt="ZPS_NETWORK_CONF launcher screen in SAP GUI"></details>
+    </div>
+  </div>
+</div>
+</div>
+<p class="foot">Source: module pool ZPS_NETWORK_CONF with ZPS_DOWNLOAD_USER_DETAILS_TEMP, ZEXCEL_TO_TSV_REARRANGE and ZBAPI_UPLOAD_NETWORK_CONF. Progress view: <a href="../viewer.html#ZPS_PHY_DASH" target="_top">Physical Progress</a></p>
+
+<script src="../assets/portal.js"></script>
+<script src="../assets/page.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS, PG = window.PG, $ = function (id) { return document.getElementById(id); };
+  PS.pageHeader('ZPS_NETWORK_CONF', 'Confirm network activities in bulk: actual work, dates and completion status, from an Excel template.', 'SAP PS Network Automation');
+  document.querySelectorAll('[data-tc]').forEach(function (b) { b.addEventListener('click', function () { PS.copyText(b.getAttribute('data-tc'), b); }); });
+
+  // Template columns (ZPS_DOWNLOAD_USER_DETAILS_TEMP: name, mandatory, help)
+  var COLS = [
+    ['Network', 1, 'SAP network number of the project/network the activity belongs to. Example: 9000001'],
+    ['Activity', 1, 'Activity number in the network, normally sequential. Examples: 0010, 0020'],
+    ['Personnel Number', 1, 'SAP personnel number of the employee doing the work. Example: 90000001'],
+    ['Posting Date', 1, 'Date the confirmation is posted in SAP. Format DD-MM-YYYY'],
+    ['Actual Work', 1, 'Work performed. Decimals allowed: 8, 8.5, 0.5'],
+    ['Work Unit (ISO)', 1, 'Unit from the Work Unit list. H = Hour, D = Day, MIN = Minute'],
+    ['Actual Start Date', 1, 'Date the work actually started. DD-MM-YYYY'],
+    ['Actual Finish Date', 1, 'Date the work actually finished. DD-MM-YYYY'],
+    ['Confirmation Text', 1, 'Remarks for the audit trail. Max. 80 characters'],
+    ['Final Confirmation', 0, 'Yes when the activity is finally completed, otherwise No'],
+    ['Clear Reservation', 0, 'Yes when material reservations should be cleared, otherwise No'],
+    ['Confirmed Quantity', 0, 'Physical quantity completed, separate from work hours'],
+    ['Conf. Qty Unit (ISO)', 0, 'Unit from the quantity unit list, or blank'],
+    ['Activity Type', 0, 'E.g. ZMP001 Man Power, ZECM01 Energy Consumption. Max. 6 characters'],
+    ['Actual Start Time', 0, 'HH:MM:SS, 24-hour. Example: 08:00:00'],
+    ['Actual Finish Time', 0, 'HH:MM:SS, 24-hour. Example: 17:00:00'],
+    ['Forecast Finish Date', 0, 'Expected completion for work still in progress. DD-MM-YYYY'],
+    ['Deviation Reason', 0, 'E.g. 0001 Machine malfunction, Z001 Non Compliance, Z003 On Hold']
+  ];
+  $('cols').innerHTML = PG.table(['Column', 'Help'], COLS.map(function (c) { return [{ html: '<b>' + PS.esc(c[0]) + '</b>' + (c[1] ? '<span class="req" style="color:#b42318"> *</span>' : '') }, c[2]]; }));
+
+  $('tpl').addEventListener('click', function () {
+    var d = new Date(), dd = ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear();
+    var head = COLS.map(function (c) { return c[0]; });
+    var ex = ['', '', '', dd, '', 'H', '', '', '', 'No', 'No', '', '', '', '', '', '', ''];
+    PG.download('Network_Confirmation_Template.csv', '﻿' + [head, ex].map(function (r) {
+      return r.map(function (v) { return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',');
+    }).join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+  });
+
+  // Header -> upload field (ZEXCEL_TO_TSV_REARRANGE: uppercase, gaps removed)
+  var MAP = { 'NETWORK': 'NETWORK', 'ACTIVITY': 'ACTIVITY', 'PERSONNELNUMBER': 'PERSON_NO', 'POSTINGDATE': 'POSTG_DATE',
+    'ACTUALWORK': 'ACT_WORK', 'WORKUNIT(ISO)': 'UN_WORK_ISO', 'ACTUALSTARTDATE': 'ACT_START_DATE', 'ACTUALFINISHDATE': 'EX_FIN_DATE',
+    'CONFIRMATIONTEXT': 'CONF_TEXT', 'FINALCONFIRMATION': 'FIN_CONF', 'CLEARRESERVATION': 'CLEAR_RES', 'CONFIRMEDQUANTITY': 'CONF_QUAN',
+    'CONF.QTYUNIT(ISO)': 'CONF_QUAN_UN_ISO', 'ACTIVITYTYPE': 'ACT_TYPE', 'ACTUALSTARTTIME': 'ACT_START_TIME', 'ACTUALFINISHTIME': 'EX_FIN_TIME',
+    'FORECASTFINISHDATE': 'FCST_FIN_DATE', 'DEVIATIONREASON': 'DEV_REASON', 'POSTWRONGENTRIES': 'POST_WRONG_ENTRIES' };
+  var OUT = ['NETWORK', 'ACTIVITY', 'POSTG_DATE', 'FIN_CONF', 'CLEAR_RES', 'CONF_QUAN', 'CONF_QUAN_UN_ISO', 'ACT_WORK', 'UN_WORK_ISO',
+    'ACT_TYPE', 'ACT_START_DATE', 'ACT_START_TIME', 'EX_FIN_DATE', 'EX_FIN_TIME', 'FCST_FIN_DATE', 'DEV_REASON', 'PERSON_NO', 'CONF_TEXT', 'POST_WRONG_ENTRIES'];
+  var DATES = { POSTG_DATE: 1, ACT_START_DATE: 1, EX_FIN_DATE: 1, FCST_FIN_DATE: 1 };
+  var tsv = '';
+
+  function isDate(s) { // YYYYMMDD real calendar date
+    if (!/^\d{8}$/.test(s)) return false;
+    var y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8), dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+
+  function convert(text) {
+    tsv = '';
+    var p = PG.parseDelimited(text).rows;
+    if (p.length < 2) return '<div class="note err">' + PS.icon('warn') + '<div>Paste the header row and at least one data row.</div></div>';
+    var colMap = {};
+    p[0].forEach(function (h, i) { var k = h.toUpperCase().replace(/\s+/g, ''); if (MAP[k]) colMap[i] = MAP[k]; });
+    var fields = Object.keys(colMap).map(function (k) { return colMap[k]; });
+    if (fields.indexOf('NETWORK') < 0) return '<div class="note err">' + PS.icon('warn') + '<div>NETWORK column not found in Excel header.</div></div>';
+    if (fields.indexOf('ACTIVITY') < 0) return '<div class="note err">' + PS.icon('warn') + '<div>ACTIVITY column not found in Excel header.</div></div>';
+    var ignored = p[0].filter(function (h, i) { return !colMap[i] && h.trim(); });
+
+    var rows = [], errCount = 0, wrnCount = 0, view = [];
+    p.slice(1).forEach(function (r, ri) {
+      var t = {}, msgs = [], lvl = '';
+      OUT.forEach(function (f) { t[f] = ''; });
+      Object.keys(colMap).forEach(function (ci) {
+        var f = colMap[ci], v = (r[ci] || '').trim();
+        if (f === 'FIN_CONF' || f === 'CLEAR_RES') {
+          var u = v.toUpperCase();
+          if (u === 'YES') t[f] = 'X';
+          else if (u === 'NO' || u === '') t[f] = '';
+          else { t[f] = v; msgs.push('Enter Yes, No, or blank in Final Confirmation and Clear Reservation.'); lvl = 'err'; }
+        } else if (v && DATES[f] && v.length === 10 && (v[2] === '-' || v[2] === '.')) {
+          t[f] = v.slice(6, 10) + v.slice(3, 5) + v.slice(0, 2);
+        } else t[f] = v;
+      });
+      if (!t.NETWORK) { msgs.push('Network is missing.'); lvl = 'err'; }
+      if (!t.ACTIVITY) { msgs.push('Activity is mandatory.'); lvl = 'err'; }
+      if (!t.PERSON_NO) { msgs.push('Personnel number is mandatory.'); lvl = 'err'; }
+      else if (!/^\d{8}$/.test(t.PERSON_NO)) { msgs.push('Personnel number must contain 8 numeric digits.'); lvl = 'err'; }
+      Object.keys(DATES).forEach(function (f) { if (t[f] && !isDate(t[f])) { msgs.push(f + ' "' + t[f] + '" is not a valid date (DD-MM-YYYY).'); lvl = 'err'; } });
+      if (t.ACT_WORK && !/^\d+([.,]\d+)?$/.test(t.ACT_WORK)) { msgs.push('Actual Work must be a number.'); lvl = 'err'; }
+      if (t.ACT_START_DATE && t.EX_FIN_DATE && isDate(t.ACT_START_DATE) && isDate(t.EX_FIN_DATE) && t.EX_FIN_DATE < t.ACT_START_DATE) { msgs.push('Finish date is before start date.'); lvl = 'err'; }
+      ['ACT_START_TIME', 'EX_FIN_TIME'].forEach(function (f) { if (t[f] && !/^\d{2}:\d{2}(:\d{2})?$/.test(t[f])) { msgs.push(f + ' should be HH:MM:SS.'); if (!lvl) lvl = 'wrn'; } });
+      if (t.CONF_TEXT.length > 80) { msgs.push('Confirmation text longer than 80 characters will be cut.'); if (!lvl) lvl = 'wrn'; }
+      if (t.ACT_TYPE.length > 6) { msgs.push('Activity Type is longer than 6 characters.'); if (!lvl) lvl = 'wrn'; }
+      if (!t.ACT_WORK && t.FIN_CONF !== 'X') { msgs.push('No actual work entered.'); if (!lvl) lvl = 'wrn'; }
+      if (lvl === 'err') errCount++; else if (lvl === 'wrn') wrnCount++;
+      rows.push(t);
+      view.push({ cls: lvl, cells: [{ n: ri + 2 }, t.NETWORK, t.ACTIVITY, t.PERSON_NO, t.POSTG_DATE, t.ACT_WORK + (t.UN_WORK_ISO ? ' ' + t.UN_WORK_ISO : ''),
+        t.FIN_CONF, { html: msgs.length ? PS.esc(msgs.join(' ')) : '<span class="pill ok">OK</span>' }] });
+    });
+    tsv = [OUT.join('\t')].concat(rows.map(function (t) { return OUT.map(function (f) { return t[f]; }).join('\t'); })).join('\r\n') + '\r\n';
+
+    var nets = {}; rows.forEach(function (t) { if (t.NETWORK) nets[t.NETWORK] = 1; });
+    var h = '<div class="stats">' + PG.stat('Rows', rows.length) + PG.stat('Networks', Object.keys(nets).length) +
+      PG.stat('Errors', errCount) + PG.stat('Warnings', wrnCount) + PG.stat('Final conf.', rows.filter(function (t) { return t.FIN_CONF === 'X'; }).length) + '</div>';
+    h += errCount
+      ? '<div class="note err">' + PS.icon('warn') + '<div>' + errCount + ' row(s) would be rejected by the upload. Fix them in Excel and paste again.</div></div>'
+      : '<div class="note ok">' + PS.icon('check') + '<div>Ready for upload. Run step 3 with <b>Test run</b> first.</div></div>';
+    if (ignored.length) h += '<div class="note warn">' + PS.icon('info') + '<div>Columns not recognised and ignored: ' + PS.esc(ignored.join(', ')) + '</div></div>';
+    h += PG.table(['Line', 'Network', 'Activity', 'Pers. no.', 'Posting', 'Work', 'Final', 'Check'],
+      view.map(function (v) { return v.cells; }), function (r, i) { return view[i].cls; });
+    h += '<div class="btns"><button class="btn" type="button" id="dl">' + PS.icon('download') + 'Download upload TSV</button></div>';
+    return h;
+  }
+
+  function run(text) {
+    $('out').innerHTML = convert(text);
+    var dl = $('dl');
+    if (dl) dl.addEventListener('click', function () {
+      var d = new Date();
+      PG.download('Network_Confirmation_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.tsv', tsv, 'text/tab-separated-values;charset=utf-8');
+    });
+  }
+  $('go').addEventListener('click', function () { run($('paste').value); });
+  $('clr').addEventListener('click', function () { $('paste').value = ''; $('out').innerHTML = ''; });
+  $('file').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader(); r.onload = function () { $('paste').value = String(r.result).replace(/^﻿/, ''); run($('paste').value); };
+    r.readAsText(f); this.value = '';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glimpse of Projects</title><style>
+:root{color-scheme:light dark;--font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--num:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;--bg:#eef1f5;--surface:#ffffff;--surface-2:#f7f9fb;--border:#e2e7ee;--border-strong:#cbd3de;--ink:#1b2432;
+--ink-2:#515c6c;--ink-3:#7a8798;--accent:#4f46e5;--accent-ink:#4338ca;--shadow:0 1px 2px rgba(20,30,50,.04),0 6px 20px -8px rgba(20,30,50,.12);--radius:14px;--radius-sm:9px;
+--t0:#4f46e5;--t1:#0891b2;--t2:#059669;--t3:#d97706;--t4:#e11d48;--t5:#2563eb;--ease:cubic-bezier(.22,1,.36,1);}@media (prefers-color-scheme:dark){:root{--bg:#0f1319;
+--surface:#171c25;--surface-2:#1c222d;--border:#28303c;--border-strong:#374250;--ink:#e8ecf2;--ink-2:#a7b1c0;--ink-3:#78838f;--accent:#8b83f4;--accent-ink:#a79ff7;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);--t0:#7c74f0;--t1:#22a7c9;--t2:#22b07f;--t3:#eaa64a;--t4:#f2607e;--t5:#4b86f0;}}:root[data-theme="dark"]{
+--bg:#0f1319;--surface:#171c25;--surface-2:#1c222d;--border:#28303c;--border-strong:#374250;--ink:#e8ecf2;--ink-2:#a7b1c0;--ink-3:#78838f;--accent:#8b83f4;--accent-ink:#a79ff7;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);--t0:#7c74f0;--t1:#22a7c9;--t2:#22b07f;--t3:#eaa64a;--t4:#f2607e;--t5:#4b86f0;}:root[data-theme="light"]{
+--bg:#eef1f5;--surface:#ffffff;--surface-2:#f7f9fb;--border:#e2e7ee;--border-strong:#cbd3de;--ink:#1b2432;--ink-2:#515c6c;--ink-3:#7a8798;--accent:#4f46e5;--accent-ink:#4338ca;
+--t0:#4f46e5;--t1:#0891b2;--t2:#059669;--t3:#d97706;--t4:#e11d48;--t5:#2563eb;}*{box-sizing:border-box}html,body{margin:0}body{font-family:var(--font);background:var(--bg);
+color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 1,"ss01" 1;}h1,h2,p,dl,dd,ul,figure{margin:0}ul{
+list-style:none;padding:0}.wrap{max-width:1160px;margin:0 auto;padding:clamp(16px,3vw,34px)}.topbar{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-end;
+justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--border);}.brand{display:flex;gap:14px;align-items:center;min-width:0}.mark{flex:none;width:42px;
+height:42px;border-radius:11px;box-shadow:0 5px 16px -5px color-mix(in oklab,var(--accent) 55%,transparent)}.brand h1{font-size:clamp(1.28rem,1.05rem+1vw,1.72rem);font-weight:680;
+letter-spacing:-.02em;line-height:1.1}.brand .sub{color:var(--ink-2);font-size:.86rem;margin-top:3px}.meta{display:flex;gap:26px;flex-wrap:wrap}.meta>div{display:flex;
+flex-direction:column;gap:2px}.meta dt{font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);font-weight:600}.meta dd{font-size:.9rem;color:var(--ink);
+font-weight:560;font-variant-numeric:tabular-nums}.meta .chip{align-self:flex-start;background:var(--surface);border:1px solid var(--border-strong);border-radius:7px;
+padding:1px 8px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.82rem;}.kpis{display:flex;flex-wrap:wrap;margin-top:22px;background:var(--surface);
+border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}.kpi{flex:1 1 150px;padding:18px 22px;border-left:1px solid var(--border);
+display:flex;flex-direction:column;gap:3px;}.kpi:first-child{border-left:0}.kpi .num{font-family:var(--num);font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1;
+color:var(--ink);font-variant-numeric:tabular-nums}.kpi--lead .num{color:var(--accent-ink)}.kpi .num.txt{font-size:1.5rem;letter-spacing:-.01em}.kpi .lbl{font-size:.8rem;
+color:var(--ink-2);margin-top:5px}.kpi .lbl b{color:var(--ink);font-weight:640}.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:22px 2px 0}.legend .li{display:flex;
+align-items:center;gap:7px;font-size:.82rem;color:var(--ink-2)}.legend .dot{width:10px;height:10px;border-radius:3px;flex:none}.grid{display:grid;grid-template-columns:1fr 1fr;
+gap:18px;margin-top:14px}@media(max-width:820px){.grid{grid-template-columns:1fr}}.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:20px 22px 22px}.panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}.panel__head h2{
+font-size:1rem;font-weight:640;letter-spacing:-.01em}.panel__note{font-size:.75rem;color:var(--ink-3)}.barlist{display:flex;flex-direction:column;gap:13px}.bar{display:grid;
+grid-template-columns:96px 1fr auto;align-items:center;gap:12px}.bar .name{font-size:.85rem;color:var(--ink);font-weight:540;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}.bar .track{height:10px;border-radius:6px;background:var(--surface-2);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}.bar .fill{
+position:absolute;inset:0 auto 0 0;width:var(--w);min-width:7px;border-radius:6px;background:var(--c)}.bar .val{font-size:.85rem;font-variant-numeric:tabular-nums;
+color:var(--ink-2);white-space:nowrap;min-width:74px;text-align:right}.bar .val b{color:var(--ink);font-weight:640}.stacklist{display:flex;flex-direction:column;gap:15px}
+.stack .top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.stack .ent{font-size:.85rem;font-weight:600;color:var(--ink)}.stack .tot{
+font-size:.8rem;color:var(--ink-2);font-variant-numeric:tabular-nums}.stack .tot b{color:var(--ink);font-weight:660}.stackbar{display:flex;height:16px;border-radius:6px;
+overflow:hidden;box-shadow:inset 0 0 0 1px var(--border);background:var(--surface-2)}.stackbar span{height:100%;min-width:3px;transition:filter .15s var(--ease)}
+.stackbar span:not(:first-child){box-shadow:inset 1px 0 0 rgba(255,255,255,.35)}.stackbar:hover span{filter:saturate(.5) opacity(.55)}.stackbar span:hover{filter:none}
+.panel--matrix{margin-top:18px}.tablewrap{overflow-x:auto}.matrix{border-collapse:separate;border-spacing:0;width:100%;font-size:.86rem;min-width:520px}.matrix th,.matrix td{
+padding:9px 12px;text-align:right;font-variant-numeric:tabular-nums}.matrix thead th{font-weight:600;color:var(--ink-2);font-size:.74rem;letter-spacing:.03em;
+text-transform:uppercase;border-bottom:1px solid var(--border-strong);text-align:right;position:sticky;top:0;background:var(--surface)}
+.matrix thead th:first-child,.matrix tbody th{text-align:left}.matrix tbody th{font-weight:560;color:var(--ink);white-space:nowrap}.matrix tbody th .swatch{display:inline-block;
+width:8px;height:8px;border-radius:2px;margin-right:8px;vertical-align:middle}.matrix td{color:var(--ink);border-bottom:1px solid var(--border)}.matrix .cell{border-radius:6px;
+display:inline-block;min-width:26px;transition:transform .12s var(--ease)}.matrix .zero{color:var(--ink-3)}.matrix tbody tr{transition:background .12s var(--ease)}
+.matrix tbody tr:not(.total):hover{background:var(--surface-2)}.matrix tbody tr:hover .cell{transform:translateY(-1px)}.matrix tr.total th,.matrix tr.total td{
+border-top:1px solid var(--border-strong);font-weight:680;color:var(--ink);border-bottom:0}.matrix col.totcol{background:var(--surface-2)}.matrix .tcol{font-weight:680}footer{
+margin-top:26px;padding-top:16px;border-top:1px solid var(--border);color:var(--ink-3);font-size:.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media print{:root{--bg:#fff;--shadow:none}body{background:#fff}.panel,.kpis{break-inside:avoid;box-shadow:none}.grid{gap:12px}}
+.kpi .num .frac{font-size:.5em;font-weight:600;color:var(--ink-3);margin-left:2px}
+.cellbtn{border:0;margin:0;font:inherit;cursor:pointer;font-variant-numeric:tabular-nums}.cellbtn:hover{filter:brightness(1.1)}
+.totcell{background:none;border:0;font:inherit;font-weight:680;color:inherit;cursor:pointer;padding:2px 6px;margin:-2px -6px;
+border-radius:5px}.totcell:hover{background:var(--surface-2)}
+.rowhead,.colhead{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:3px 5px;margin:-3px -5px;border-radius:5px}
+.rowhead:hover,.colhead:hover{background:var(--surface-2)}
+.bar{cursor:pointer;border-radius:8px;padding:4px 6px;margin:-4px -6px;transition:background .12s var(--ease)}
+.bar:hover,.bar:focus-visible{background:var(--surface-2)}.stackbar span{cursor:pointer}
+.drillbackdrop{position:fixed;inset:0;background:color-mix(in oklab,var(--accent-ink) 55%,transparent);backdrop-filter:blur(2px);
+display:none;align-items:center;justify-content:center;padding:24px;z-index:50}.drillbackdrop.open{display:flex}
+.drillmodal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+box-shadow:0 30px 60px -20px rgba(0,0,0,.45);max-width:640px;width:100%;max-height:84vh;display:flex;
+flex-direction:column;overflow:hidden;animation:drillIn .22s var(--ease) both}
+@keyframes drillIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.drillmodal{animation:none}}
+.drillhero{position:relative;flex:none;padding:22px 22px 20px;display:flex;justify-content:space-between;
+align-items:flex-start;gap:16px;color:#fff;background:linear-gradient(135deg,var(--accent-ink),var(--accent) 60%,var(--accent-ink))}
+.drillhero__eyebrow{color:rgba(255,255,255,.72);font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.drillhero h3{color:#fff;font-size:1.28rem;font-weight:720;letter-spacing:-.015em;margin-top:6px;line-height:1.2}
+.drillcount{margin-top:12px;display:flex;align-items:baseline;gap:8px}
+.drillcount b{font-family:var(--num);font-size:1.6rem;font-weight:700;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.drillcount span{font-size:.8rem;color:rgba(255,255,255,.78)}
+.drillclose{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.28);
+background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;
+transition:background .15s var(--ease)}.drillclose:hover{background:rgba(255,255,255,.26)}
+.drillbody{overflow-y:auto}.drillgroup{padding:14px 22px}.drillgroup+.drillgroup{border-top:1px solid var(--border)}
+.drillgroup h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:700;margin-bottom:8px}
+.drilllist{display:flex;flex-direction:column;gap:0;margin:0 -10px}
+.drillrow{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;font-size:.86rem;border-radius:6px}
+.drillrow:nth-child(odd){background:var(--surface-2)}.drillrow .pname{color:var(--ink)}
+.drillrow .pid{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.7rem;color:var(--ink-3);white-space:nowrap;
+flex:none;margin-left:12px}body.drill-open{overflow:hidden}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+var DATA={"header":{"title":"Glimpse of Projects","subtitle":"Portfolio summary from Project System \u00b7 transaction ZPS_CN42N","projectId":"D*","generated":"05.12.2026","scope":"excl. CLSD / TECO / CRTD"},"kpi":{"active":117,"total":481,"companies":5,"types":6,"topCompany":"COMP-A","topValue":78,"topShare":67},"types":["Capex","Feasibility","Material","Non-Plan","Opex","Service"],"companies":["COMP-A","COMP-B","COMP-C","COMP-D","COMP-E"],"colors":["#4f46e5","#0891b2","#059669","#d97706","#e11d48","#2563eb"],"mix":[{"company":"COMP-A","total":78,"seg":[{"ti":0,"v":24},{"ti":1,"v":7},{"ti":2,"v":8},{"ti":3,"v":31},{"ti":4,"v":5},{"ti":5,"v":3}]},{"company":"COMP-B","total":13,"seg":[{"ti":0,"v":11},{"ti":1,"v":2}]},{"company":"COMP-C","total":17,"seg":[{"ti":0,"v":6},{"ti":2,"v":3},{"ti":3,"v":5},{"ti":4,"v":2},{"ti":5,"v":1}]},{"company":"COMP-D","total":9,"seg":[{"ti":0,"v":4},{"ti":1,"v":2},{"ti":3,"v":3}]},{"company":"COMP-E","total":0,"seg":[]}],"totals":[{"company":"COMP-A","total":78},{"company":"COMP-C","total":17},{"company":"COMP-B","total":13},{"company":"COMP-D","total":9},{"company":"COMP-E","total":0}],"matrix":[{"type":"Capex","COMP-A":24,"COMP-B":11,"COMP-C":6,"COMP-D":4,"COMP-E":0,"Total":45},{"type":"Feasibility","COMP-A":7,"COMP-B":2,"COMP-C":0,"COMP-D":2,"COMP-E":0,"Total":11},{"type":"Material","COMP-A":8,"COMP-B":0,"COMP-C":3,"COMP-D":0,"COMP-E":0,"Total":11},{"type":"Non-Plan","COMP-A":31,"COMP-B":0,"COMP-C":5,"COMP-D":3,"COMP-E":0,"Total":39},{"type":"Opex","COMP-A":5,"COMP-B":0,"COMP-C":2,"COMP-D":0,"COMP-E":0,"Total":7},{"type":"Service","COMP-A":3,"COMP-B":0,"COMP-C":1,"COMP-D":0,"COMP-E":0,"Total":4},{"type":"Total","COMP-A":78,"COMP-B":13,"COMP-C":17,"COMP-D":9,"COMP-E":0,"Total":117}]};
+var PROJECTS={"COMP-A":{"Capex":[["DA-C-P001-X","Demo Capex Project 001"],["DA-C-P002-X","Demo Capex Project 002"],["DA-C-P003-X","Demo Capex Project 003"],["DA-C-P004-X","Demo Capex Project 004"],["DA-C-P005-X","Demo Capex Project 005"],["DA-C-P006-X","Demo Capex Project 006"],["DA-C-P007-X","Demo Capex Project 007"],["DA-C-P008-X","Demo Capex Project 008"],["DA-C-P009-X","Demo Capex Project 009"],["DA-C-P010-X","Demo Capex Project 010"],["DA-C-P011-X","Demo Capex Project 011"],["DA-C-P012-X","Demo Capex Project 012"],["DA-C-P013-X","Demo Capex Project 013"],["DA-C-P014-X","Demo Capex Project 014"],["DA-C-P015-X","Demo Capex Project 015"],["DA-C-P016-X","Demo Capex Project 016"],["DA-C-P017-X","Demo Capex Project 017"],["DA-C-P018-X","Demo Capex Project 018"],["DA-C-P019-X","Demo Capex Project 019"],["DA-C-P020-X","Demo Capex Project 020"],["DA-C-P021-X","Demo Capex Project 021"],["DA-C-P022-X","Demo Capex Project 022"],["DA-C-P023-X","Demo Capex Project 023"],["DA-C-P024-X","Demo Capex Project 024"]],"Feasibility":[["DA-F-P025-X","Demo Feasibility Project 025"],["DA-F-P026-X","Demo Feasibility Project 026"],["DA-F-P027-X","Demo Feasibility Project 027"],["DA-F-P028-X","Demo Feasibility Project 028"],["DA-F-P029-X","Demo Feasibility Project 029"],["DA-F-P030-X","Demo Feasibility Project 030"],["DA-F-P031-X","Demo Feasibility Project 031"]],"Material":[["DA-M-P032-X","Demo Material Project 032"],["DA-M-P033-X","Demo Material Project 033"],["DA-M-P034-X","Demo Material Project 034"],["DA-M-P035-X","Demo Material Project 035"],["DA-M-P036-X","Demo Material Project 036"],["DA-M-P037-X","Demo Material Project 037"],["DA-M-P038-X","Demo Material Project 038"],["DA-M-P039-X","Demo Material Project 039"]],"Non-Plan":[["DA-N-P040-X","Demo Non-Plan Project 040"],["DA-N-P041-X","Demo Non-Plan Project 041"],["DA-N-P042-X","Demo Non-Plan Project 042"],["DA-N-P043-X","Demo Non-Plan Project 043"],["DA-N-P044-X","Demo Non-Plan Project 044"],["DA-N-P045-X","Demo Non-Plan Project 045"],["DA-N-P046-X","Demo Non-Plan Project 046"],["DA-N-P047-X","Demo Non-Plan Project 047"],["DA-N-P048-X","Demo Non-Plan Project 048"],["DA-N-P049-X","Demo Non-Plan Project 049"],["DA-N-P050-X","Demo Non-Plan Project 050"],["DA-N-P051-X","Demo Non-Plan Project 051"],["DA-N-P052-X","Demo Non-Plan Project 052"],["DA-N-P053-X","Demo Non-Plan Project 053"],["DA-N-P054-X","Demo Non-Plan Project 054"],["DA-N-P055-X","Demo Non-Plan Project 055"],["DA-N-P056-X","Demo Non-Plan Project 056"],["DA-N-P057-X","Demo Non-Plan Project 057"],["DA-N-P058-X","Demo Non-Plan Project 058"],["DA-N-P059-X","Demo Non-Plan Project 059"],["DA-N-P060-X","Demo Non-Plan Project 060"],["DA-N-P061-X","Demo Non-Plan Project 061"],["DA-N-P062-X","Demo Non-Plan Project 062"],["DA-N-P063-X","Demo Non-Plan Project 063"],["DA-N-P064-X","Demo Non-Plan Project 064"],["DA-N-P065-X","Demo Non-Plan Project 065"],["DA-N-P066-X","Demo Non-Plan Project 066"],["DA-N-P067-X","Demo Non-Plan Project 067"],["DA-N-P068-X","Demo Non-Plan Project 068"],["DA-N-P069-X","Demo Non-Plan Project 069"],["DA-N-P070-X","Demo Non-Plan Project 070"]],"Opex":[["DA-O-P071-X","Demo Opex Project 071"],["DA-O-P072-X","Demo Opex Project 072"],["DA-O-P073-X","Demo Opex Project 073"],["DA-O-P074-X","Demo Opex Project 074"],["DA-O-P075-X","Demo Opex Project 075"]],"Service":[["DA-S-P076-X","Demo Service Project 076"],["DA-S-P077-X","Demo Service Project 077"],["DA-S-P078-X","Demo Service Project 078"]]},"COMP-B":{"Capex":[["DB-C-P079-X","Demo Capex Project 079"],["DB-C-P080-X","Demo Capex Project 080"],["DB-C-P081-X","Demo Capex Project 081"],["DB-C-P082-X","Demo Capex Project 082"],["DB-C-P083-X","Demo Capex Project 083"],["DB-C-P084-X","Demo Capex Project 084"],["DB-C-P085-X","Demo Capex Project 085"],["DB-C-P086-X","Demo Capex Project 086"],["DB-C-P087-X","Demo Capex Project 087"],["DB-C-P088-X","Demo Capex Project 088"],["DB-C-P089-X","Demo Capex Project 089"]],"Feasibility":[["DB-F-P090-X","Demo Feasibility Project 090"],["DB-F-P091-X","Demo Feasibility Project 091"]]},"COMP-C":{"Capex":[["DC-C-P092-X","Demo Capex Project 092"],["DC-C-P093-X","Demo Capex Project 093"],["DC-C-P094-X","Demo Capex Project 094"],["DC-C-P095-X","Demo Capex Project 095"],["DC-C-P096-X","Demo Capex Project 096"],["DC-C-P097-X","Demo Capex Project 097"]],"Material":[["DC-M-P098-X","Demo Material Project 098"],["DC-M-P099-X","Demo Material Project 099"],["DC-M-P100-X","Demo Material Project 100"]],"Non-Plan":[["DC-N-P101-X","Demo Non-Plan Project 101"],["DC-N-P102-X","Demo Non-Plan Project 102"],["DC-N-P103-X","Demo Non-Plan Project 103"],["DC-N-P104-X","Demo Non-Plan Project 104"],["DC-N-P105-X","Demo Non-Plan Project 105"]],"Opex":[["DC-O-P106-X","Demo Opex Project 106"],["DC-O-P107-X","Demo Opex Project 107"]],"Service":[["DC-S-P108-X","Demo Service Project 108"]]},"COMP-D":{"Capex":[["DD-C-P109-X","Demo Capex Project 109"],["DD-C-P110-X","Demo Capex Project 110"],["DD-C-P111-X","Demo Capex Project 111"],["DD-C-P112-X","Demo Capex Project 112"]],"Feasibility":[["DD-F-P113-X","Demo Feasibility Project 113"],["DD-F-P114-X","Demo Feasibility Project 114"]],"Non-Plan":[["DD-N-P115-X","Demo Non-Plan Project 115"],["DD-N-P116-X","Demo Non-Plan Project 116"],["DD-N-P117-X","Demo Non-Plan Project 117"]]},"COMP-E":{}};
+(function(){
+  var D=DATA, C=D.colors, T=D.types, E=D.companies;
+  var el=function(t,c,h){var n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n;};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});};
+  var pct=function(n,d){return d?Math.round(n/d*100):0;};
+  var app=document.getElementById('app');
+  /* ---- top bar ---- */
+  var head=D.header;
+  var mark='<svg class="mark" viewBox="0 0 24 24" width="42" height="42" aria-hidden="true">'+
+    '<rect x="1" y="1" width="22" height="22" rx="6" fill="url(#g)"/>'+
+    '<rect x="6" y="6" width="4.4" height="12" rx="1.2" fill="#fff" opacity=".95"/>'+
+    '<rect x="13.6" y="6" width="4.4" height="12" rx="1.2" fill="#fff" opacity=".55"/>'+
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0" stop-color="'+C[0]+'"/><stop offset="1" stop-color="'+C[5]+'"/>'+
+    '</linearGradient></defs></svg>';
+  var top=el('header','topbar');
+  top.innerHTML=
+   '<div class="brand">'+mark+
+   '<div><h1>'+esc(head.title)+'</h1><p class="sub">'+esc(head.subtitle)+'</p></div></div>'+
+   '<dl class="meta">'+
+     '<div><dt>Project&nbsp;ID</dt><dd class="chip">'+esc(head.projectId)+'</dd></div>'+
+     '<div><dt>Generated</dt><dd>'+esc(head.generated)+'</dd></div>'+
+     '<div><dt>Scope</dt><dd>'+esc(head.scope)+'</dd></div>'+
+   '</dl>';
+  app.appendChild(top);
+  /* ---- KPI strip ---- */
+  var k=D.kpi;
+  var kpis=el('section','kpis');
+  kpis.innerHTML=
+    kpiFrac(k.active,k.total,'Active projects')+
+    kpi('',k.companies,'Companies')+
+    kpi('',k.types,'Project types')+
+    kpiTxt(k.topCompany,'Largest Company \u00b7 <b>'+k.topShare+'%</b> of portfolio');
+  app.appendChild(kpis);
+  function kpi(mod,n,l){return '<div class="kpi'+(mod?' kpi--'+mod:'')+'"><span class="num">'+n+'</span><span class="lbl">'+l+'</span></div>';}
+  function kpiFrac(a,b,l){return '<div class="kpi kpi--lead"><span class="num">'+a+
+    (b>a?'<span class="frac"> / '+b+'</span>':'')+'</span><span class="lbl">'+l+'</span></div>';}
+  function kpiTxt(n,l){return '<div class="kpi"><span class="num txt">'+esc(n)+'</span><span class="lbl">'+l+'</span></div>';}
+  /* ---- legend ---- */
+  var lg=el('div','legend');
+  lg.innerHTML=T.map(function(t,i){return '<span class="li"><span class="dot" style="background:'+C[i]+'"></span>'+esc(t)+'</span>';}).join('');
+  app.appendChild(lg);
+  /* ---- grid: types + Companies ---- */
+  var grid=el('div','grid');
+  // panel A: projects by type
+  var totalActive=D.kpi.active;
+  var rows=D.matrix.filter(function(r){return r.type!=='Total';});
+  var maxType=Math.max.apply(null,rows.map(function(r){return r.Total;}));
+  var pa=panel('Projects by type','share of active portfolio · click a row for the list');
+  var bl=el('ul','barlist');
+  rows.forEach(function(r,i){
+    var w=Math.round(r.Total/maxType*100);
+    var li=el('li','bar');
+    li.tabIndex=0;li.setAttribute('role','button');li.dataset.type=r.type;
+    li.setAttribute('aria-label',r.type+', '+r.Total+' active projects, click to see the list');
+    li.innerHTML=
+      '<span class="name">'+esc(r.type)+'</span>'+
+      '<span class="track"><span class="fill" style="--w:'+w+'%;--c:'+C[i]+';--d:'+(i*60)+'ms"></span></span>'+
+      '<span class="val"><b>'+r.Total+'</b> \u00b7 '+pct(r.Total,totalActive)+'%</span>';
+    bl.appendChild(li);
+  });
+  pa.appendChild(bl);grid.appendChild(pa);
+  // panel B: composition by Company
+  var pb=panel('Composition by Companies','type mix within each Company · click a segment for the list');
+  var sl=el('ul','stacklist');
+  D.mix.slice().sort(function(a,b){return b.total-a.total;}).forEach(function(m,mi){
+    var st=el('li','stack');
+    var segs=m.seg.slice().sort(function(a,b){return a.ti-b.ti;}).map(function(s){
+      var w=(s.v/m.total*100);
+      return '<span tabindex="0" role="button" data-company="'+esc(m.company)+'" data-type="'+esc(T[s.ti])+'" '+
+        'aria-label="'+esc(m.company)+', '+esc(T[s.ti])+', '+s.v+' active projects, click to see the list" '+
+        'title="'+esc(T[s.ti])+': '+s.v+'" style="width:'+w+'%;background:'+C[s.ti]+';--d:'+(mi*60)+'ms"></span>';
+    }).join('');
+    st.innerHTML=
+      '<div class="top"><span class="ent">'+esc(m.company)+'</span><span class="tot"><b>'+m.total+'</b> projects</span></div>'+
+      '<div class="stackbar">'+segs+'</div>';
+    sl.appendChild(st);
+  });
+  pb.appendChild(sl);grid.appendChild(pb);
+  app.appendChild(grid);
+  /* ---- matrix heatmap ---- */
+  var pm=panel('Type \u00d7 Companies matrix','project counts \u00b7 click any cell, row or column for the list');
+  pm.className='panel panel--matrix';
+  var maxCell=0;
+  rows.forEach(function(r){E.forEach(function(c){if(r[c]>maxCell)maxCell=r[c];});});
+  var wrap=el('div','tablewrap');
+  var cols='<colgroup><col><col><col><col><col><col><col class="totcol"></colgroup>';
+  var thead='<thead><tr><th>Project type</th>'+E.map(function(c){
+    return '<th><button type="button" class="colhead" data-company="'+esc(c)+'">'+esc(c)+'</button></th>';
+  }).join('')+'<th class="tcol">Total</th></tr></thead>';
+  var body=rows.map(function(r,i){
+    var tds=E.map(function(c){
+      var v=r[c];
+      if(!v)return '<td><span class="cell zero">\u2013</span></td>';
+      var a=0.10+0.85*(v/maxCell);
+      var strong=a>0.62;
+      var col=C[i];
+      return '<td><button type="button" class="cell cellbtn" data-type="'+esc(r.type)+'" data-company="'+esc(c)+'" '+
+        'aria-label="'+esc(r.type)+', '+esc(c)+', '+v+' active projects, click to see the list" '+
+        'style="background:'+hexa(col,a)+';padding:3px 9px;color:'+(strong?'#fff':'var(--ink)')+'">'+v+'</button></td>';
+    }).join('');
+    return '<tr><th><button type="button" class="rowhead" data-type="'+esc(r.type)+'">'+
+      '<span class="swatch" style="background:'+C[i]+'"></span>'+esc(r.type)+'</button></th>'+tds+
+      '<td class="tcol"><button type="button" class="cellbtn totcell" data-type="'+esc(r.type)+'">'+r.Total+'</button></td></tr>';
+  }).join('');
+  var tot=D.matrix.filter(function(r){return r.type==='Total';})[0];
+  var trow='<tr class="total"><th>Total</th>'+E.map(function(c){
+    return '<td><button type="button" class="cellbtn totcell" data-company="'+esc(c)+'">'+tot[c]+'</button></td>';
+  }).join('')+'<td class="tcol">'+tot.Total+'</td></tr>';
+  wrap.innerHTML='<table class="matrix">'+cols+thead+'<tbody>'+body+trow+'</tbody></table>';
+  pm.appendChild(wrap);
+  app.appendChild(pm);
+  /* ---- drill-down: cell/row/column/bar/segment click -> project list ---- */
+  (function(){
+    var backdrop=el('div','drillbackdrop');backdrop.id='drillBackdrop';
+    backdrop.innerHTML=
+      '<div class="drillmodal" role="dialog" aria-modal="true" aria-labelledby="drillTitle">'+
+        '<div class="drillhero">'+
+          '<div><div class="drillhero__eyebrow">Portfolio drill-down</div><h3 id="drillTitle"></h3>'+
+          '<div class="drillcount"><b id="drillCount"></b><span id="drillCountLbl"></span></div></div>'+
+          '<button type="button" class="drillclose" aria-label="Close">\u2715</button>'+
+        '</div>'+
+        '<div class="drillbody" id="drillBody"></div>'+
+      '</div>';
+    document.body.appendChild(backdrop);
+    var titleEl=backdrop.querySelector('#drillTitle'),countEl=backdrop.querySelector('#drillCount'),
+      countLblEl=backdrop.querySelector('#drillCountLbl'),bodyEl=backdrop.querySelector('#drillBody'),
+      closeBtn=backdrop.querySelector('.drillclose');
+    var lastFocus=null;
+    function closeDrill(){
+      backdrop.classList.remove('open');document.body.classList.remove('drill-open');
+      if(lastFocus&&lastFocus.focus)lastFocus.focus();
+    }
+    function projectRow(p){return '<li class="drillrow"><span class="pname">'+esc(p[1])+'</span>'+
+      '<span class="pid">'+esc(p[0].replace(/0+$/,''))+'</span></li>';}
+    function openDrill(title,groups){
+      lastFocus=document.activeElement;
+      var total=groups.reduce(function(s,g){return s+g.items.length;},0);
+      titleEl.textContent=title;countEl.textContent=total;
+      countLblEl.textContent='active project'+(total===1?'':'s');
+      bodyEl.innerHTML=groups.map(function(g){
+        var head=g.label?'<h4>'+esc(g.label)+' \u00b7 '+g.items.length+'</h4>':'';
+        return '<div class="drillgroup">'+head+'<ul class="drilllist">'+g.items.map(projectRow).join('')+'</ul></div>';
+      }).join('') || '<p style="color:var(--ink-3);font-size:.86rem">No projects on record for this combination.</p>';
+      backdrop.classList.add('open');document.body.classList.add('drill-open');closeBtn.focus();
+    }
+    function listFor(company,type){return (PROJECTS[company]&&PROJECTS[company][type])||[];}
+    function allTypesFor(company){
+      var byCompany=PROJECTS[company]||{};
+      return T.filter(function(t){return byCompany[t]&&byCompany[t].length;})
+        .map(function(t){return {label:t,items:byCompany[t]};});
+    }
+    function allCompaniesFor(type){
+      return E.filter(function(c){return PROJECTS[c]&&PROJECTS[c][type]&&PROJECTS[c][type].length;})
+        .map(function(c){return {label:c,items:PROJECTS[c][type]};});
+    }
+    backdrop.addEventListener('click',function(e){if(e.target===backdrop)closeDrill();});
+    closeBtn.addEventListener('click',closeDrill);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&backdrop.classList.contains('open'))closeDrill();});
+    function handleTrigger(target){
+      if(target.classList.contains('cellbtn')&&!target.classList.contains('totcell')){
+        var company=target.dataset.company,type=target.dataset.type;
+        openDrill(type+' \u00b7 '+company,[{label:null,items:listFor(company,type)}]);
+      }else if(target.classList.contains('rowhead')){
+        var type=target.dataset.type;openDrill(type+' \u00b7 all Companies',allCompaniesFor(type));
+      }else if(target.classList.contains('colhead')){
+        var company=target.dataset.company;openDrill(company+' \u00b7 all project types',allTypesFor(company));
+      }else if(target.classList.contains('totcell')){
+        if(target.dataset.company)openDrill(target.dataset.company+' \u00b7 all project types',allTypesFor(target.dataset.company));
+        else if(target.dataset.type)openDrill(target.dataset.type+' \u00b7 all Companies',allCompaniesFor(target.dataset.type));
+      }else if(target.classList.contains('bar')){
+        openDrill(target.dataset.type+' \u00b7 all Companies',allCompaniesFor(target.dataset.type));
+      }else if(target.tagName==='SPAN'&&target.closest('.stackbar')){
+        openDrill(target.dataset.type+' \u00b7 '+target.dataset.company,
+          [{label:null,items:listFor(target.dataset.company,target.dataset.type)}]);
+      }
+    }
+    app.addEventListener('click',function(e){
+      var t=e.target.closest('.cellbtn,.rowhead,.colhead,.bar,.stackbar span');if(t)handleTrigger(t);
+    });
+    app.addEventListener('keydown',function(e){
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      var t=e.target.closest('.bar,.stackbar span');if(t){e.preventDefault();handleTrigger(t);}
+    });
+  })();
+  /* ---- footer ---- */
+  var ft=el('footer');
+  ft.innerHTML='<span>SAP Project System \u00b7 transaction ZPS_CN42N</span><span>Generated '+esc(head.generated)+'</span>';
+  app.appendChild(ft);
+  function panel(title,note){
+    var p=el('section','panel');
+    p.innerHTML='<div class="panel__head"><h2>'+esc(title)+'</h2><span class="panel__note">'+esc(note)+'</span></div>';
+    return p;
+  }
+  function hexa(hex,a){
+    var h=hex.replace('#','');
+    var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);
+    return 'rgba('+r+','+g+','+b+','+a.toFixed(3)+')';
+  }
+})();
+</script></body></html>

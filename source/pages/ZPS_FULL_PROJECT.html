@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPS_FULL_PROJECT - Project Creation through Excel</title>
+<link rel="stylesheet" href="../assets/portal.css">
+</head>
+<body class="page g-create">
+<div id="ph"></div>
+
+<div class="cols">
+<div>
+  <div class="card">
+    <h2><span class="num">1</span>Check your upload file before running in SAP<span class="r">runs in your browser, nothing is uploaded</span></h2>
+    <div class="cb">
+      <p>Drop the pipe-separated <code>full.tsv</code> here. The page reads it the same way <code>ZPS_CREATE_FULL_PROJECT</code> does
+        (TABs converted to <code>|</code>, record types <code>D P W N A M R</code>) and runs the checks that would otherwise stop the load in SAP.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".tsv,.txt,.csv">
+        <span id="dropIc"></span>
+        <b>Choose full.tsv</b> or drag it here
+      </label>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>File layout (full.tsv)<span class="r">one record per line, pipe separated</span></h2>
+    <div class="cb">
+      <div class="tbl-wrap" style="max-height:none">
+      <table class="t">
+        <thead><tr><th>Type</th><th>Object</th><th>Columns after the type code</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill m">D</span></td><td>Default</td><td>key | value</td></tr>
+          <tr><td><span class="pill m">P</span></td><td>Project definition</td><td>project | description | long text</td></tr>
+          <tr><td><span class="pill m">W</span></td><td>WBS element</td><td>project | WBS | parent | left sibling | description | MPP start | MPP finish | long text | <b>level</b></td></tr>
+          <tr><td><span class="pill m">N</span></td><td>Network header</td><td>project | network | WBS | description | MPP start | MPP finish | long text</td></tr>
+          <tr><td><span class="pill m">A</span></td><td>Activity</td><td>project | network | activity | WBS | description | duration (days) | MPP start | MPP finish | long text</td></tr>
+          <tr><td><span class="pill m">M</span></td><td>Milestone</td><td>project | network | activity | milestone no. | description | MPP date | usage | long text</td></tr>
+          <tr><td><span class="pill m">R</span></td><td>Relationship</td><td>project | network | activity | pred. network | pred. activity | type | lag days | cross-network flag</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="note"><span class="ni"></span><div>Do not open and re-save the file in Excel. Parent and left sibling may be blank on W rows; they are derived from the <b>level</b> column. A WBS whose parent cannot be resolved aborts the load.</div></div>
+      <div class="note"><span class="ni"></span><div>Relationship types: <code>FS</code>/<code>SS</code>/<code>FF</code>/<code>SF</code>, German <code>NF</code>/<code>AF</code>/<code>EF</code>, or digits <code>1</code>&ndash;<code>4</code>. The program converts them to the code for the logon language. Milestones are attached to zero-duration proxy activities, so links to a milestone are ordinary activity links.</div></div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2><span class="num">3</span>Selection screen<span class="r">Project System - Full Project Creation</span></h2>
+    <div class="cb">
+      <div class="sel"><div class="sel-b">
+        <div class="fld"><label>Full TSV upload file path<span class="req">*</span></label><input class="in req-in" id="p_file" placeholder="C:\...\output\upload\&lt;PSPID&gt;\full.tsv"></div>
+      </div></div>
+      <div class="sel"><div class="sel-t">Mode</div><div class="sel-b">
+        <label class="chk"><input type="radio" name="mode" value="onego" checked> One Go Processing <span class="muted">full load in one run (default)</span></label>
+        <label class="chk"><input type="radio" name="mode" value="expert"> Export Data <span class="muted">expert mode: phases controlled by the checkboxes below</span></label>
+      </div></div>
+      <div class="sel"><div class="sel-t">Project settings</div><div class="sel-b" id="b1">
+        <div class="fld"><label>Project Definition</label><input class="in md" id="p_pspid" placeholder="optional override"><span class="hint">Replaces the file's root id everywhere. Use it when the file id does not fit an OPSJ coding mask.</span></div>
+        <div class="fld"><label>Project Profile<span class="req">*</span></label><input class="in sm req-in" id="p_profl"><span class="hint">Checked against TCJ41 (OPSA)</span></div>
+        <div class="fld"><label>Network Profile<span class="req">*</span></label><input class="in sm req-in" id="p_nprofl"><span class="hint">Checked against TCN41 (OPUU)</span></div>
+        <div class="fld"><label>Network Order Type</label><input class="in sm" id="p_ntype" value="PS01"></div>
+        <div class="fld"><label>MRP Controller</label><input class="in sm" id="p_dispo"><span class="hint">Checked with the plant in T024D</span></div>
+        <div class="fld"><label>Company Code<span class="req">*</span></label><input class="in sm req-in" id="p_bukrs"></div>
+        <div class="fld"><label>Controlling Area<span class="req">*</span></label><input class="in sm req-in" id="p_kokrs" value="1000"></div>
+        <div class="fld"><label>Profit Center</label><input class="in md" id="p_prctr"><span class="hint">Must match an existing project's profit centre, or Phase 2 fails (KM-183)</span></div>
+        <div class="fld"><label>Plant</label><input class="in sm" id="p_werks"></div>
+        <div class="fld"><label>Responsible Person</label><input class="in sm" id="p_vernr"></div>
+        <div class="fld"><label>Activity Control Key</label><input class="in sm" id="p_ckey" value="PS01"></div>
+        <div class="fld"><label>Project Start Date<span class="req">*</span></label><input class="in md req-in" type="date" id="p_start"></div>
+        <div class="fld"><label>Project Finish Date<span class="req">*</span></label><input class="in md req-in" type="date" id="p_finish"></div>
+      </div></div>
+      <div class="sel"><div class="sel-t">Run options</div><div class="sel-b" id="b2">
+        <label class="chk"><input type="checkbox" id="p_test"> Test Run <span class="muted">dry run, everything rolled back</span></label>
+        <label class="chk"><input type="checkbox" id="p_list"> Display Processing Log <span class="muted">errors and warnings always print</span></label>
+        <label class="chk xp"><input type="checkbox" id="p_skip" checked> Skip Project Creation if Already exists</label>
+        <label class="chk xp"><input type="checkbox" id="p_do_pd" checked> Create Project Definition, WBS <span class="muted">Phase 1</span></label>
+        <label class="chk xp"><input type="checkbox" id="p_do_net" checked> Create Network Headers <span class="muted">Phase 2a</span></label>
+        <label class="chk xp"><input type="checkbox" id="p_do_act" checked> Create Network Activities</label>
+        <label class="chk xp"><input type="checkbox" id="p_do_mst" checked> Create activity milestones</label>
+        <label class="chk xp"><input type="checkbox" id="p_do_rel" checked> Create Activity Relationship <span class="muted">Phase 2b</span></label>
+        <label class="chk xp"><input type="checkbox" id="p_xnet" checked> Cross Network Relationships</label>
+        <label class="chk xp"><input type="checkbox" id="p_cmtnet" checked> Commit After Each Network</label>
+        <label class="chk xp"><input type="checkbox" id="p_delnet"> Delete Network Option <span class="muted">Phase 0: flags all existing networks for deletion</span></label>
+        <div class="fld" style="border:0;margin-top:4px"><label>Milestones usage</label><input class="in sm" id="p_mlstn" value="00006"><span class="hint">Overrides the file's usage (checked against T433)</span></div>
+      </div></div>
+      <div id="modeNote"></div>
+      <div class="btns">
+        <button class="btn" type="button" id="copyVar"><span class="bi"></span><span class="lbl">Copy run settings</span></button>
+        <button class="btn ghost" type="button" id="copyTc"><span class="lbl">Copy t-code</span></button>
+      </div>
+      <p class="muted" style="margin-top:8px">The form mirrors the SAP selection screen so a run can be prepared and recorded. Execute the load in SAP GUI with <code>ZPS_FULL_PROJECT</code>.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>What a run does</h2>
+    <div class="cb">
+      <ol class="flow">
+        <li><b>Pre-flight checks</b><span>Project id against the OPSJ coding mask, project profile (OPSA), network profile (OPUU), plant + MRP controller, milestone usage (T433), relationship codes for the logon language.</span></li>
+        <li><b>Phase 0 &middot; Delete networks</b><span>One Go only. Existing networks of the project are flagged for deletion. The run stops if flagged leftovers would cause duplicates.</span></li>
+        <li><b>Phase 1 &middot; Project + WBS</b><span>BAPI_PROJECT_MAINTAIN. Skipped when the project exists and <i>Skip</i> is on.</span></li>
+        <li><b>Phase 2a &middot; Networks</b><span>BAPI_NETWORK_MAINTAIN: header, all activities and milestones of a network in one call, commit per network.</span></li>
+        <li><b>Phase 2b &middot; Relationships</b><span>Loaded as a top-up: links already in AFAB are skipped. Chunks that fail only on locks (CN-041) or on not-yet-visible activities (CN-801) are retried.</span></li>
+        <li><b>Final result (DB-verified)</b><span>File counts against PRPS / AUFK / AFVC / MLST / AFAB, ending in <span class="pill ok">COMPLETE</span> or <span class="pill er">INCOMPLETE</span>.</span></li>
+      </ol>
+      <p class="muted">Verify in SAP: <code>CJ20N</code> project + WBS, <code>CN23</code> networks, activities, milestones and relationships.</p>
+      <details class="more"><summary>SAP screen</summary><img class="shot" src="../img/ZPS_FULL_PROJECT.png" alt="ZPS_FULL_PROJECT selection screen in SAP GUI"></details>
+    </div>
+  </div>
+</div>
+</div>
+<p class="foot">Source: ABAP report ZPS_CREATE_FULL_PROJECT (t-code ZPS_FULL_PROJECT)</p>
+
+<script src="../assets/portal.js"></script>
+<script src="../assets/page.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS, $ = function (id) { return document.getElementById(id); };
+  PS.pageHeader('ZPS_FULL_PROJECT', 'Create the project definition, WBS tree, networks, activities, milestones and relationships from one full.tsv file.', 'Project System - Full Project Creation');
+  $('dropIc').innerHTML = PS.icon('upload');
+  document.querySelectorAll('.ni').forEach(function (n) { n.outerHTML = PS.icon('info'); });
+  $('copyVar').querySelector('.bi').outerHTML = PS.icon('copy');
+
+  // default dates: today and today + 1 year (as on the SAP screen)
+  var d = new Date(), d2 = new Date(d); d2.setFullYear(d.getFullYear() + 1);
+  $('p_start').value = d.toISOString().slice(0, 10); $('p_finish').value = d2.toISOString().slice(0, 10);
+
+  // ----- mode handling: One Go forces all phase flags ON (START-OF-SELECTION) -----
+  var xpIds = ['p_skip', 'p_do_pd', 'p_do_net', 'p_do_act', 'p_do_mst', 'p_do_rel', 'p_xnet', 'p_cmtnet', 'p_delnet'];
+  var saved = {};
+  function mode() { return document.querySelector('input[name=mode]:checked').value; }
+  function applyMode() {
+    var one = mode() === 'onego';
+    xpIds.forEach(function (id) {
+      var el = $(id);
+      if (one) { if (!(id in saved)) saved[id] = el.checked; el.checked = true; el.disabled = true; }
+      else { if (id in saved) { el.checked = saved[id]; delete saved[id]; } el.disabled = false; }
+      el.parentNode.classList.toggle('dis', one);
+    });
+    $('modeNote').innerHTML = one
+      ? '<div class="note warn">' + PS.icon('warn') + '<div><b>One Go</b> always deletes the project\'s existing networks first and rebuilds everything, whatever the checkboxes say. To top up only missing relationships, use <b>Export Data</b> (expert) mode with only <i>Create Activity Relationship</i> ticked.</div></div>'
+      : (($('p_delnet').checked && !$('p_do_net').checked)
+          ? '<div class="note err">' + PS.icon('warn') + '<div>Deleting networks without recreating them leaves the project with no networks.</div></div>' : '');
+  }
+  document.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', applyMode); });
+  xpIds.forEach(function (id) { $(id).addEventListener('change', applyMode); });
+  applyMode();
+
+  $('copyTc').addEventListener('click', function () { PS.copyText('ZPS_FULL_PROJECT', this); });
+  $('copyVar').addEventListener('click', function () {
+    var req = ['p_file', 'p_profl', 'p_nprofl', 'p_bukrs', 'p_kokrs', 'p_start', 'p_finish'], miss = [];
+    req.forEach(function (id) { var bad = !$(id).value.trim(); $(id).classList.toggle('bad', bad); if (bad) miss.push(id.toUpperCase()); });
+    var lines = ['ZPS_FULL_PROJECT run settings (' + new Date().toLocaleString() + ')',
+      'Mode      : ' + (mode() === 'onego' ? 'ONE GO' : 'EXPERT')];
+    ['p_file', 'p_pspid', 'p_profl', 'p_nprofl', 'p_ntype', 'p_dispo', 'p_bukrs', 'p_kokrs', 'p_prctr', 'p_werks', 'p_vernr', 'p_ckey', 'p_start', 'p_finish', 'p_mlstn']
+      .forEach(function (id) { lines.push((id.toUpperCase() + '          ').slice(0, 10) + ': ' + $(id).value); });
+    ['p_test', 'p_list'].concat(xpIds).forEach(function (id) { lines.push((id.toUpperCase() + '          ').slice(0, 10) + ': ' + ($(id).checked ? 'X' : ' ')); });
+    if (miss.length) lines.push('MISSING REQUIRED: ' + miss.join(', '));
+    PS.copyText(lines.join('\n'), this);
+  });
+
+  // ----- full.tsv checker -----
+  PG.dropZone($('drop'), $('file'), function (name, text) { $('result').innerHTML = check(name, text); });
+
+  function check(name, text) {
+    var hasTab = text.indexOf('\t') > -1, hasPipe = text.indexOf('|') > -1;
+    var lines = text.split(/\r?\n/), rec = { D: [], P: [], W: [], N: [], A: [], M: [], R: [] }, unknown = 0;
+    lines.forEach(function (l, i) {
+      if (!l.trim()) return;
+      if (l.indexOf('\t') > -1) l = l.replace(/\t/g, '|');
+      if (l.indexOf('|') < 0) { unknown++; return; }
+      var p = l.split('|').map(function (s) { return s.trim(); });
+      if (rec[p[0]]) { p.line = i + 1; rec[p[0]].push(p); } else unknown++;
+    });
+    var issues = [], warns = [];
+    if (!rec.P.length) {
+      issues.push(!hasPipe && !hasTab
+        ? 'No project (P) row found. Need a pipe-separated full.tsv (D/P/W/N/A/R). Do not open/save it in Excel.'
+        : 'No project (P) row in file (' + lines.length + ' lines). Check the format.');
+    }
+    var proj = rec.P[0] ? rec.P[0][1] : '';
+
+    // WBS hierarchy, parent derived from level stack (derive_wbs_hierarchy)
+    var wbsSet = {}, lvlLast = {}, orphans = [], tree = [], dupW = [];
+    rec.W.forEach(function (w) {
+      var id = w[2] || '', parent = w[3] || '', lvl = parseInt(w[9], 10) || 0;
+      if (wbsSet[id]) dupW.push(id);
+      if (!parent && lvl > 1 && lvlLast[lvl - 1]) parent = lvlLast[lvl - 1];
+      if (lvl > 0) { lvlLast[lvl] = id; Object.keys(lvlLast).forEach(function (k) { if (+k > lvl) delete lvlLast[k]; }); }
+      w.parent = parent; w.lvl = lvl;
+      wbsSet[id] = w;
+    });
+    rec.W.forEach(function (w) {
+      if (w.lvl > 1 && (!w.parent || !wbsSet[w.parent])) orphans.push(w[2] + ' (line ' + w.line + ')');
+      if (!w.lvl && w.parent && !wbsSet[w.parent]) orphans.push(w[2] + ' (line ' + w.line + ')');
+      tree.push(new Array(Math.max(w.lvl, 1)).join('   ') + (w.lvl > 1 ? '\u2514 ' : '') + w[2] + '  ' + (w[5] || ''));
+    });
+    if (orphans.length) issues.push(orphans.length + ' WBS element(s) without a resolvable parent - the load aborts: ' + orphans.slice(0, 8).join(', ') + (orphans.length > 8 ? ' ...' : ''));
+    if (dupW.length) issues.push('Duplicate WBS ids: ' + dupW.slice(0, 8).join(', '));
+
+    // networks / activities / milestones / relations
+    var nets = {}, acts = {}, actPerNet = {};
+    rec.N.forEach(function (n) { nets[n[2]] = n; if (n[3] && !wbsSet[n[3]] && rec.W.length) warns.push('Network ' + n[2] + ' points to WBS ' + n[3] + ' which is not in the file (line ' + n.line + ').'); });
+    var badAct = [];
+    rec.A.forEach(function (a) {
+      if (!nets[a[2]]) badAct.push(a[2] + '/' + a[3] + ' (line ' + a.line + ')');
+      acts[a[2] + '/' + a[3]] = a; actPerNet[a[2]] = (actPerNet[a[2]] || 0) + 1;
+    });
+    if (badAct.length) issues.push(badAct.length + ' activit' + (badAct.length > 1 ? 'ies' : 'y') + ' on a network with no N row: ' + badAct.slice(0, 6).join(', '));
+    var badM = rec.M.filter(function (m) { return !acts[m[2] + '/' + m[3]]; });
+    if (badM.length) issues.push(badM.length + ' milestone(s) on an activity that is not in the file: ' + badM.slice(0, 6).map(function (m) { return m[2] + '/' + m[3] + ' (line ' + m.line + ')'; }).join(', '));
+    var usages = {}; rec.M.forEach(function (m) { if (m[7]) usages[m[7]] = 1; });
+    var mlstn = $('p_mlstn').value.trim();
+    if (Object.keys(usages).length && mlstn) warns.push('Milestone usage in file (' + Object.keys(usages).join(', ') + ') will be overridden by ' + mlstn + '.');
+
+    var types = { FS: 1, NF: 1, '1': 1, N: 1, SS: 1, AF: 1, '2': 1, A: 1, FF: 1, EF: 1, '3': 1, E: 1, SF: 1, '4': 1, S: 1, '': 1 };
+    var badRel = [], badType = [], cross = 0, selfRel = 0, seen = {}, dupR = 0;
+    rec.R.forEach(function (r) {
+      var succ = r[2] + '/' + r[3], pred = r[4] + '/' + r[5];
+      if (!acts[succ] || !acts[pred]) badRel.push((acts[succ] ? pred : succ) + ' (line ' + r.line + ')');
+      if (!types[(r[6] || '').toUpperCase()]) badType.push((r[6] || '') + ' (line ' + r.line + ')');
+      if (r[2] !== r[4] || r[8]) cross++;
+      if (succ === pred) selfRel++;
+      var k = pred + '>' + succ; if (seen[k]) dupR++; seen[k] = 1;
+    });
+    if (badRel.length) issues.push(badRel.length + ' relationship(s) reference an activity not in the file (SAP raises CN-801): ' + badRel.slice(0, 6).join(', '));
+    if (badType.length) issues.push(badType.length + ' unknown relationship type(s): ' + badType.slice(0, 6).join(', '));
+    if (selfRel) issues.push(selfRel + ' relationship(s) link an activity to itself.');
+    if (dupR) warns.push(dupR + ' duplicate relationship(s) - SAP rejects the whole chunk on duplicates.');
+    if (cross && !$('p_xnet').checked) warns.push(cross + ' cross-network link(s) will be skipped because "Cross Network Relationships" is off.');
+    var pspid = $('p_pspid').value.trim();
+    if (pspid && proj) warns.push('Project id override: "' + proj + '" will be replaced by "' + pspid + '" in every project/WBS field.');
+    if (unknown) warns.push(unknown + ' line(s) were not recognised as D/P/W/N/A/M/R records and are ignored.');
+    var maxActs = 0, maxNet = ''; Object.keys(actPerNet).forEach(function (k) { if (actPerNet[k] > maxActs) { maxActs = actPerNet[k]; maxNet = k; } });
+
+    var h = '<div class="stats">' +
+      PG.stat('Project', PS.esc(proj || '-')) + PG.stat('WBS', rec.W.length) + PG.stat('Networks', rec.N.length) +
+      PG.stat('Activities', rec.A.length) + PG.stat('Milestones', rec.M.length) + PG.stat('Relations', rec.R.length) + '</div>';
+    h += issues.length
+      ? '<div class="note err">' + PS.icon('warn') + '<div><b>' + issues.length + ' problem(s) would stop or break the load:</b><ul style="margin:4px 0 0;padding-left:18px">' + issues.map(function (s) { return '<li>' + PS.esc(s) + '</li>'; }).join('') + '</ul></div></div>'
+      : '<div class="note ok">' + PS.icon('check') + '<div><b>' + PS.esc(name) + '</b> passed the structural checks. Configuration checks (coding mask, profiles, T433) still run in SAP.</div></div>';
+    if (warns.length) h += '<div class="note warn">' + PS.icon('info') + '<div><ul style="margin:0;padding-left:18px">' + warns.map(function (s) { return '<li>' + PS.esc(s) + '</li>'; }).join('') + '</ul></div></div>';
+    h += '<p class="muted">Cross-network links: ' + cross + (maxNet ? ' &middot; largest network: ' + PS.esc(maxNet) + ' with ' + maxActs + ' activities' : '') + '</p>';
+    if (tree.length) h += '<details class="more" open><summary>WBS tree (' + rec.W.length + ')</summary><div class="tree">' + PS.esc(tree.join('\n')) + '</div></details>';
+    if (rec.N.length) h += '<details class="more"><summary>Networks (' + rec.N.length + ')</summary>' + PG.table(['Network', 'WBS', 'Description', 'Activities'],
+      rec.N.map(function (n) { return [n[2], n[3], n[4], { n: actPerNet[n[2]] || 0 }]; })) + '</details>';
+    return h;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project System Cockpit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231e3a5f'/%3E%3Cpath d='M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body class="viewer">
+<div class="vbar">
+  <button class="vbtn" id="tgl" type="button" title="Show / hide app list" aria-label="Show or hide app list"></button>
+  <a class="vbtn" id="home" href="index.html" title="Back to cockpit"></a>
+  <div class="vcrumb" id="crumb"></div>
+  <div class="vsp"></div>
+  <span class="vsnap" id="snap"></span>
+  <a class="vbtn" id="newtab" target="_blank" rel="noopener" title="Open this app in a new tab"></a>
+</div>
+<div class="vbody">
+  <nav class="vside" id="side" aria-label="Apps"></nav>
+  <main class="vmain">
+    <div class="vload" id="load">Loading&hellip;</div>
+    <iframe id="frame" title="App"></iframe>
+  </main>
+</div>
+<script src="assets/portal.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS;
+  var side = document.getElementById('side'), frame = document.getElementById('frame'),
+      load = document.getElementById('load');
+
+  document.getElementById('tgl').innerHTML = PS.icon('menu');
+  document.getElementById('home').innerHTML = PS.icon('home') + '<span>Cockpit</span>';
+  document.getElementById('newtab').innerHTML = PS.icon('ext') + '<span>New tab</span>';
+  document.getElementById('tgl').addEventListener('click', function () { document.body.classList.toggle('vcollapsed'); });
+  if (window.innerWidth < 760) document.body.classList.add('vcollapsed');
+
+  var html = '';
+  PS.GROUPS.forEach(function (g) {
+    html += '<div class="' + g.cls.split(' ')[0] + '"><div class="vgrp"><i></i>' + PS.esc(g.title) + '</div>';
+    PS.appsOf(g.id).forEach(function (a) {
+      html += '<a class="vlink" href="#' + a.id + '" data-id="' + a.id + '"><span class="t-ic">' + PS.icon(a.icon) +
+        '</span><span><span class="n">' + PS.esc(a.title) + '</span><small>' + a.id + '</small></span></a>';
+    });
+    html += '</div>';
+  });
+  side.innerHTML = html;
+
+  frame.addEventListener('load', function () { load.style.display = 'none'; });
+
+  function show() {
+    var id = decodeURIComponent(location.hash.replace(/^#/, '')) || PS.APPS[0].id;
+    var a = PS.app(id) || PS.APPS[0], g = PS.group(a.group);
+    side.querySelectorAll('.vlink').forEach(function (l) { l.classList.toggle('on', l.getAttribute('data-id') === a.id); });
+    document.getElementById('crumb').innerHTML = PS.esc(g.title) + ' &rsaquo; <b>' + PS.esc(a.title) + '</b><code>' + a.id + '</code>';
+    document.getElementById('snap').textContent = a.kind === 'report'
+      ? 'Report output' + (a.snap ? ' of ' + a.snap : '') + (a.scope ? ' · ' + a.scope : '') : 'Portal page';
+    document.getElementById('newtab').href = a.src;
+    document.title = a.title + ' - Project System Cockpit';
+    if (frame.getAttribute('src') !== a.src) {
+      load.style.display = '';
+      frame.setAttribute('src', a.src);
+    }
+    if (window.innerWidth < 760) document.body.classList.add('vcollapsed');
+  }
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>

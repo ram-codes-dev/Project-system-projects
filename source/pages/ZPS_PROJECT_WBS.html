@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPS_PROJECT_WBS - Project Creation through TSV</title>
+<link rel="stylesheet" href="../assets/portal.css">
+</head>
+<body class="page g-create">
+<div id="ph"></div>
+
+<div class="note warn" id="missing"><span class="wi"></span><div><b>Source code not in the package.</b> <code>ZPS_PROJECT_WBS.ABAP</code> is empty (marked <i>MISSING OR EMPTY</i>). This page is based on the SAP screen of program <code>ZPS_CREATE_PROJECT_WBS</code>. Add the ABAP to complete the file layout and checks.</div></div>
+
+<div class="cols">
+<div>
+  <div class="card">
+    <h2><span class="num">1</span>Selection screen<span class="r">PROJECT CREATION</span></h2>
+    <div class="cb">
+      <div class="sel"><div class="sel-b">
+        <div class="fld"><label>Project File<span class="req">*</span></label><input class="in req-in" placeholder="C:\...\project.tsv"><span class="hint">Project definition records</span></div>
+        <div class="fld"><label>WBS file</label><input class="in" placeholder="C:\...\wbs.tsv"><span class="hint">WBS element records for the project</span></div>
+      </div></div>
+      <div class="sel"><div class="sel-b">
+        <label class="chk"><input type="checkbox" checked> Test Run</label>
+        <label class="chk"><input type="checkbox" checked> Display BAPI Messages</label>
+      </div></div>
+      <p class="muted">Creates the project definition and the WBS hierarchy only. For networks, activities, milestones and relationships use <a href="../viewer.html#ZPS_FULL_PROJECT" target="_top">Project Creation through Excel</a> (ZPS_FULL_PROJECT).</p>
+      <div class="btns"><button class="btn ghost" type="button" id="cpt"><span class="lbl">Copy t-code</span></button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Preview the two files<span class="r">runs in your browser, nothing is uploaded</span></h2>
+    <div class="cb">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="drop" id="dropP"><input type="file" id="fileP" accept=".tsv,.txt,.csv"><span class="di"></span><b>Project file</b></label>
+        <label class="drop" id="dropW"><input type="file" id="fileW" accept=".tsv,.txt,.csv"><span class="di"></span><b>WBS file</b></label>
+      </div>
+      <div id="outP" style="margin-top:10px"></div>
+      <div id="outW" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2>How to use it</h2>
+    <div class="cb">
+      <ol class="flow">
+        <li><b>Prepare the files</b><span>One tab-separated project file and one WBS file, saved as text (not re-saved in Excel).</span></li>
+        <li><b>Test run</b><span>Keep <i>Test Run</i> and <i>Display BAPI Messages</i> ticked and run. Review the BAPI messages.</span></li>
+        <li><b>Real run</b><span>Untick <i>Test Run</i> and run again to save.</span></li>
+        <li><b>Verify</b><span>Open the project in <code>CJ20N</code> and check the WBS tree.</span></li>
+      </ol>
+      <details class="more" open><summary>SAP screen</summary><img class="shot" src="../img/ZPS_PROJECT_WBS.png" alt="ZPS_PROJECT_WBS selection screen in SAP GUI"></details>
+    </div>
+  </div>
+</div>
+</div>
+<p class="foot">Source: SAP screen ZPS_CREATE_PROJECT_WBS (t-code ZPS_PROJECT_WBS). ABAP source not supplied.</p>
+
+<script src="../assets/portal.js"></script>
+<script src="../assets/page.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS, PG = window.PG, $ = function (id) { return document.getElementById(id); };
+  PS.pageHeader('ZPS_PROJECT_WBS', 'Create a project definition and its WBS hierarchy from a project file and a WBS file (tab-separated).', 'PROJECT CREATION');
+  document.querySelector('.wi').outerHTML = PS.icon('warn');
+  document.querySelectorAll('.di').forEach(function (n) { n.outerHTML = PS.icon('upload'); });
+  $('cpt').addEventListener('click', function () { PS.copyText('ZPS_PROJECT_WBS', this); });
+
+  var projIds = [], wbsText = null, wbsName = '';
+  function preview(name, text, kind) {
+    var rows = PG.parseDelimited(text).rows;
+    if (!rows.length) return '<div class="note err">' + PS.icon('warn') + '<div>' + PS.esc(name) + ' is empty.</div></div>';
+    var width = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    var head = rows[0].map(function (c, i) { return c || 'Col ' + (i + 1); });
+    var body = rows.slice(1).map(function (r) { var x = r.slice(); while (x.length < width) x.push(''); return x; });
+    while (head.length < width) head.push('Col ' + (head.length + 1));
+    var notes = [];
+    if (kind === 'W') {
+      var ids = {}, dup = [], foreign = [];
+      body.forEach(function (r) {
+        var id = (r[0] || '').trim(); if (!id) return;
+        if (ids[id]) dup.push(id); ids[id] = 1;
+        var hit = projIds.some(function (p) { return r.some(function (c) { return c.trim() === p; }) || id.indexOf(p) === 0; });
+        if (projIds.length && !hit) foreign.push(id);
+      });
+      if (dup.length) notes.push('Duplicate values in the first column: ' + dup.slice(0, 8).join(', '));
+      if (foreign.length) notes.push(foreign.length + ' row(s) do not reference a project from the project file: ' + foreign.slice(0, 6).join(', '));
+    }
+    var h = '<p style="margin:0 0 4px"><b>' + PS.esc(name) + '</b> <span class="muted">' + body.length + ' data rows &middot; ' + width + ' columns &middot; first row read as header</span></p>';
+    if (notes.length) h += '<div class="note warn">' + PS.icon('info') + '<div>' + notes.map(PS.esc).join('<br>') + '</div></div>';
+    return h + PG.table(head, body, null, 300);
+  }
+  PG.dropZone($('dropP'), $('fileP'), function (name, text) {
+    var rows = PG.parseDelimited(text).rows;
+    projIds = rows.slice(1).map(function (r) { return (r[0] || '').trim(); }).filter(Boolean);
+    $('outP').innerHTML = preview(name, text, 'P');
+    if (wbsText) $('outW').innerHTML = preview(wbsName, wbsText, 'W');
+  });
+  PG.dropZone($('dropW'), $('fileW'), function (name, text) {
+    wbsText = text; wbsName = name;
+    $('outW').innerHTML = preview(name, text, 'W');
+  });
+})();
+</script>
+</body>
+</html>

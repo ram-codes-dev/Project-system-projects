@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPS_BUDGET - Budget Allocation / Return</title>
+<link rel="stylesheet" href="../assets/portal.css">
+</head>
+<body class="page g-proc">
+<div id="ph"></div>
+
+<div class="cols">
+<div>
+  <div class="card">
+    <h2><span class="num">1</span>Prepare the budget change<span class="r">Budget Allocation and Release</span></h2>
+    <div class="cb">
+      <div class="sel"><div class="sel-t">Budget Top-up Details</div><div class="sel-b">
+        <div class="fld"><label for="p_pspid">Project ID<span class="req">*</span></label><input class="in md req-in" id="p_pspid" placeholder="DM-N-FIN-001" autocomplete="off"></div>
+        <div class="fld"><label for="p_posid">WBS Element ID<span class="req">*</span></label><input class="in md" id="p_posid" placeholder="DM-N-FIN-001-05" autocomplete="off"><span class="hint">Lowest-level (leaf) WBS only. In SAP, F4 shows the project tree with parent nodes greyed out.</span></div>
+        <div class="fld"><label for="p_amtc">Budget Add / Subtract<span class="req">*</span></label><input class="in md" id="p_amtc" placeholder="e.g. 2500000 or -150000" inputmode="decimal" autocomplete="off">
+          <div class="hint"><span id="amtFmt"></span><div class="words" id="amtWords"></div></div></div>
+        <div class="fld"><label for="p_desc">Reason / Text (min 11 chars)<span class="req">*</span></label><input class="in" id="p_desc" maxlength="50" autocomplete="off"><span class="hint" id="descCnt">0 / 50</span></div>
+        <div class="fld"><label for="p_gjahr">Financial Year<span class="req">*</span></label><select class="in sm" id="p_gjahr"></select></div>
+      </div></div>
+      <div class="sel"><div class="sel-t">Options</div><div class="sel-b">
+        <label class="chk"><input type="checkbox" id="p_test"> Preview Only - nothing will be saved</label>
+        <label class="chk"><input type="checkbox" id="p_force"> Save my change even if OTHER WBS elements show problems</label>
+        <p class="muted" style="margin:0 0 4px 22px">Note: only ignores problems on OTHER WBS elements, never on this one.</p>
+        <label class="chk"><input type="checkbox" id="p_tech"> Also show the technical log (for IT support)</label>
+      </div></div>
+      <div class="btns">
+        <button class="btn" type="button" id="run">Check and preview</button>
+        <button class="btn ghost" type="button" id="reset">Clear</button>
+      </div>
+      <div id="out" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2><span class="num">2</span>How the program posts</h2>
+    <div class="cb">
+      <p>Standard FM <code>KBPP_EXTERN_UPDATE_CO</code> (SAP Note 625613), no BDC. The delta is posted on the leaf WBS and rolled up through every ancestor to level 1, for the selected year <b>and</b> the overall budget.</p>
+      <div class="tbl-wrap" style="max-height:none;margin-bottom:10px">
+        <table class="t">
+          <thead><tr><th></th><th>Add budget (amount &gt; 0)</th><th>Return budget (amount &lt; 0)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Simulate, then ask <b>Save / Cancel</b></td><td>Simulate, then ask <b>Save / Cancel</b></td></tr>
+            <tr><td>2</td><td>CJ30 original budget +delta, <b>commit</b></td><td>CJ32 release &minus;delta, <b>commit</b></td></tr>
+            <tr><td>3</td><td>Wait until the new budget is visible in the database</td><td>Wait until the lower release is visible</td></tr>
+            <tr><td>4</td><td>CJ32 release +delta, commit</td><td>CJ30 budget &minus;delta, commit</td></tr>
+            <tr><td>5</td><td>If the release fails: negative budget posting restores the start (net zero)</td><td>If the budget leg fails: the release reduction is restored</td></tr>
+            <tr><td>6</td><td colspan="2">Database re-read and compared with the accepted simulation. A mismatch is reported, never shown as success.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><b>Checks run in SAP before posting</b></p>
+      <ul style="margin:0 0 8px;padding-left:18px">
+        <li>The WBS belongs to the project, has no sub-items and is not marked for deletion.</li>
+        <li>System status <span class="pill ok">REL</span> (not CRTD) and user status <span class="pill ok">ZREL</span> or <span class="pill ok">PRIN</span> (not ZCRT). Otherwise: <i>Error on System / User status. Release the WBS (CJ20N) first.</i></li>
+        <li>Planned cost &ne; 0 and the new budget would exceed it: <span class="pill wn">warning</span>; execute again to continue.</li>
+        <li>Planned cost = 0: <span class="pill m">info</span>; attach the approval document to the WBS.</li>
+        <li>The project's budget profile (OPS9) decides whether annual, overall or both values are posted.</li>
+      </ul>
+      <p class="muted">As soon as the Project ID is entered, SAP shows the amount <b>available at project level</b> for the year: the project-level budget minus the budget of the WBS directly below it (value type 41, version 000). Zero, or less than you need, means a fresh allocation is needed first.</p>
+      <p class="muted">Results come in a plain-English log (Total Budget Assigned, Available Budget, Planned Cost, Released for Spending). When a posting is blocked, a <b>How to fix this</b> block is added. Full sibling scan: <code>ZPS_BUDGET_FIX_GUIDE</code>.</p>
+      <details class="more"><summary>SAP screen</summary><img class="shot" src="../img/ZPS_BUDGET.png" alt="ZPS_BUDGET selection screen in SAP GUI"></details>
+    </div>
+  </div>
+</div>
+</div>
+<p class="foot">Source: ABAP report ZPS_BUDGET (t-code ZPS_BUDGET). Related report pages: <a href="../viewer.html#ZPS_CJI8_DASH" target="_top">Budget Line Items</a> &middot; <a href="../viewer.html#ZPS_560" target="_top">Budget Update</a> &middot; <a href="../viewer.html#ZPS_558" target="_top">Budget Actual</a></p>
+
+<script src="../assets/portal.js"></script>
+<script src="../assets/page.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS, PG = window.PG, $ = function (id) { return document.getElementById(id); };
+  PS.pageHeader('ZPS_BUDGET', 'Add budget to a leaf WBS element (CJ30 + CJ32 in one step) or return it, with roll-up to every parent WBS.', 'Budget Allocation and Release');
+
+  // Financial year list: current FY +/- 5, Indian FY (April - March, variant V3)
+  var now = new Date(), fy = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1, sel = $('p_gjahr');
+  for (var y = fy - 5; y <= fy + 5; y++) {
+    var o = document.createElement('option');
+    o.value = y; o.textContent = y + '-' + String(y + 1).slice(2);
+    if (y === fy) o.selected = true;
+    sel.appendChild(o);
+  }
+
+  function amount() {
+    var raw = $('p_amtc').value.replace(/[\s,₹]/g, '');
+    if (raw === '' || !/^[-+]?\d*\.?\d{0,2}$/.test(raw) || raw === '-' || raw === '+') return NaN;
+    return parseFloat(raw);
+  }
+  function upd() {
+    var v = amount();
+    $('amtFmt').textContent = isNaN(v) ? ($('p_amtc').value ? 'Not a valid amount (max. 2 decimals)' : '') :
+      PG.inr(v) + (v < 0 ? '  (return / subtract)' : v > 0 ? '  (add)' : '');
+    $('amtWords').textContent = isNaN(v) || v === 0 ? '' : PG.rupeesInWords(v);
+    var n = $('p_desc').value.trim().length;
+    $('descCnt').textContent = n + ' / 50' + (n && n < 11 ? '  - needs ' + (11 - n) + ' more' : '');
+  }
+  ['p_amtc', 'p_desc'].forEach(function (id) { $(id).addEventListener('input', upd); });
+  $('p_pspid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+  $('p_posid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+
+  $('reset').addEventListener('click', function () {
+    ['p_pspid', 'p_posid', 'p_amtc', 'p_desc'].forEach(function (id) { $(id).value = ''; $(id).classList.remove('bad'); });
+    $('out').innerHTML = ''; upd();
+  });
+
+  $('run').addEventListener('click', function () {
+    var errs = [], bad = {};
+    var pj = $('p_pspid').value.trim(), wb = $('p_posid').value.trim(), v = amount(), ds = $('p_desc').value.trim();
+    if (!pj) { errs.push('Enter the Project ID.'); bad.p_pspid = 1; }
+    else if (!/^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(pj)) { errs.push('Project ID ' + pj + ' is not a valid ID. A correct example is DM-N-FIN-001.'); bad.p_pspid = 1; }
+    if (!wb) { errs.push('Enter the WBS Element ID.'); bad.p_posid = 1; }
+    else if (!/^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(wb)) { errs.push('WBS element ' + wb + ' is not a valid ID. A correct example is DM-N-FIN-001-05.'); bad.p_posid = 1; }
+    else if (pj && wb.indexOf(pj) !== 0) { errs.push('WBS ' + wb + ' does not belong to project ' + pj + '.'); bad.p_posid = 1; }
+    if (isNaN(v) || v === 0) { errs.push('Please enter an amount: positive to add budget, negative to subtract.'); bad.p_amtc = 1; }
+    if (ds.length < 11) { errs.push('Reason / Text must be more than 10 characters.'); bad.p_desc = 1; }
+    ['p_pspid', 'p_posid', 'p_amtc', 'p_desc'].forEach(function (id) { $(id).classList.toggle('bad', !!bad[id]); });
+
+    if (errs.length) {
+      $('out').innerHTML = '<div class="note err">' + PS.icon('warn') + '<div><ul style="margin:0;padding-left:18px">' +
+        errs.map(function (e) { return '<li>' + PS.esc(e) + '</li>'; }).join('') + '</ul></div></div>';
+      return;
+    }
+
+    // ancestor chain derived from the dashed coding mask (leaf -> level 1)
+    var segs = wb.split('-'), base = pj.split('-').length, chain = [];
+    for (var i = segs.length; i >= base; i--) chain.push(segs.slice(0, i).join('-'));
+    var add = v > 0, yr = sel.options[sel.selectedIndex].text;
+    var rows = chain.map(function (c, idx) {
+      return [c, idx === 0 ? 'Leaf (selected)' : (c === pj ? 'Level 1 / project' : 'Parent'),
+        { n: (add ? '+' : '') + PG.inr(v) }, { n: (add ? '+' : '') + PG.inr(v) }];
+    });
+    var steps = add
+      ? ['Simulate and show the before / after values for FY ' + yr + ' and Overall', 'Post CJ30 original budget ' + PG.inr(v) + ' and commit',
+         'Re-read until the new budget is visible', 'Post CJ32 release ' + PG.inr(v) + ' and commit', 'Verify the saved values against the simulation']
+      : ['Simulate and show the before / after values for FY ' + yr + ' and Overall', 'Reduce CJ32 release by ' + PG.inr(-v) + ' and commit',
+         'Re-read until the lower release is visible', 'Reduce CJ30 budget by ' + PG.inr(-v) + ' and commit', 'Verify the saved values against the simulation'];
+    var h = '<div class="note ok">' + PS.icon('check') + '<div>Input passes the screen checks. In SAP, status, leaf and budget-profile checks follow.</div></div>';
+    h += '<div class="stats">' + PG.stat(add ? 'Add' : 'Return', PS.esc(PG.inr(Math.abs(v)))) + PG.stat('Financial year', yr) + PG.stat('WBS levels touched', chain.length) + '</div>';
+    h += '<p class="words" style="margin:0 0 8px">' + PS.esc(PG.rupeesInWords(v)) + '</p>';
+    h += '<p style="margin:6px 0 4px"><b>Roll-up</b> <span class="muted">(chain derived from the WBS id; SAP reads the real hierarchy from PRPS)</span></p>';
+    h += PG.table(['WBS', 'Role', 'Budget FY ' + yr, 'Budget Overall'], rows);
+    h += '<p style="margin:10px 0 4px"><b>Sequence</b></p><ol class="flow">' + steps.map(function (s) { return '<li><b>' + PS.esc(s) + '</b></li>'; }).join('') + '</ol>';
+    if ($('p_test').checked) h += '<div class="note">' + PS.icon('info') + '<div><b>Preview Only</b> is ticked: SAP shows the expected result and saves nothing.</div></div>';
+    if ($('p_force').checked) h += '<div class="note warn">' + PS.icon('warn') + '<div>Problems on <b>other</b> WBS elements of the chain will be logged in yellow and the change still saved. Problems on ' + PS.esc(wb) + ' itself still block the run.</div></div>';
+    var rec = ['Project ID        : ' + pj, 'WBS Element ID    : ' + wb, 'Budget Add/Subtr. : ' + PG.inr(v), 'Reason / Text     : ' + ds,
+      'Financial Year    : ' + yr, 'Preview only      : ' + ($('p_test').checked ? 'X' : ''), 'Force (other WBS) : ' + ($('p_force').checked ? 'X' : ''),
+      'Technical log     : ' + ($('p_tech').checked ? 'X' : '')].join('\n');
+    h += '<div class="btns"><button class="btn ghost" type="button" id="cp">' + PS.icon('copy') + '<span class="lbl">Copy entries for SAP</span></button>' +
+      '<button class="btn ghost" type="button" id="cpt"><span class="lbl">Copy t-code</span></button></div>';
+    $('out').innerHTML = h;
+    $('cp').addEventListener('click', function () { PS.copyText(rec, this); });
+    $('cpt').addEventListener('click', function () { PS.copyText('ZPS_BUDGET', this); });
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

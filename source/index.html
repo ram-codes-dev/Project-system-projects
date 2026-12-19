@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project System Cockpit - ZPS_CUSTOM</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231e3a5f'/%3E%3Cpath d='M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body class="cockpit">
+
+<div class="hdr">
+  <div class="hdr-ic" id="hdrIcon"></div>
+  <div>
+    <h1>Project System Cockpit</h1>
+    <p>ZPS_CUSTOM &middot; SAP PS portal</p>
+  </div>
+  <label class="hdr-search">
+    <span id="searchIcon"></span>
+    <input id="q" type="search" placeholder="Find an app or t-code" autocomplete="off" aria-label="Find an app or transaction code">
+  </label>
+  <div class="hdr-meta">Designed and Developed By <b>Demo Team</b></div>
+</div>
+
+<div class="wrap" id="groups"></div>
+<p class="noresult" id="noresult" hidden>No app matches your search.</p>
+
+<div class="legend">
+  <span><i class="dot dot-page"></i>Portal page built from the ABAP program</span>
+  <span><i class="dot dot-rep"></i>HTML report output (snapshot date shown)</span>
+</div>
+
+<div class="exitbar"><a class="exit" href="#" id="exitBtn">&#10005;&nbsp; Exit</a></div>
+
+<script src="assets/portal.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PS = window.PS;
+  document.getElementById('hdrIcon').innerHTML = PS.icon('grid');
+  document.getElementById('searchIcon').innerHTML = PS.icon('search');
+
+  var html = '';
+  PS.GROUPS.forEach(function (g) {
+    var apps = PS.appsOf(g.id);
+    html += '<div class="grp ' + g.cls + '" data-group="' + g.id + '"><div class="grp-h">' +
+      '<span class="grp-ic">' + PS.icon(g.icon) + '</span>' +
+      '<div><h2>' + PS.esc(g.title) + '</h2><p>' + PS.esc(g.sub) + '</p></div>' +
+      '<span class="cnt">' + apps.length + ' apps</span></div><div class="tiles">';
+    apps.forEach(function (a) {
+      var badge = a.kind === 'report'
+        ? (a.snap ? '<em class="bdg bdg-rep">' + a.snap + '</em>' : '<em class="bdg bdg-rep">report</em>')
+        : '<em class="bdg bdg-page">page</em>';
+      html += '<a class="tile' + (a.wide ? ' wide' : '') + '" href="viewer.html#' + a.id + '" data-search="' +
+        PS.esc((a.title + ' ' + a.id + ' ' + a.fcode + ' ' + a.tip).toLowerCase()) + '">' +
+        '<span class="t-ic">' + PS.icon(a.icon) + '</span>' +
+        '<span class="t-tx"><b>' + PS.esc(a.title) + '</b><small>' + a.id + '</small>' + badge + '</span>' +
+        '<span class="tip"><b>' + a.id + '</b><br>' + PS.esc(a.tip) +
+          (a.scope ? '<br><span class="tip-s">Snapshot scope: ' + PS.esc(a.scope) + '</span>' : '') + '</span>' +
+        '<span class="go">&rsaquo;</span></a>';
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('groups').innerHTML = html;
+
+  var q = document.getElementById('q');
+  q.addEventListener('input', function () {
+    var term = q.value.trim().toLowerCase(), any = false;
+    document.querySelectorAll('.grp').forEach(function (g) {
+      var shown = 0;
+      g.querySelectorAll('.tile').forEach(function (t) {
+        var hit = !term || t.getAttribute('data-search').indexOf(term) > -1;
+        t.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      g.style.display = shown ? '' : 'none';
+      if (shown) any = true;
+    });
+    document.getElementById('noresult').hidden = any;
+  });
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var first = Array.prototype.filter.call(document.querySelectorAll('.tile'), function (t) { return t.style.display !== 'none'; })[0];
+      if (first) location.href = first.getAttribute('href');
+    }
+  });
+
+  document.getElementById('exitBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    window.close();
+    setTimeout(function () { alertlessExit(); }, 150);
+  });
+  function alertlessExit() {
+    document.body.innerHTML = '<div class="bye"><h2>Session closed</h2><p>You can close this tab.</p>' +
+      '<a class="exit" href="index.html">Back to cockpit</a></div>';
+  }
+})();
+</script>
+</body>
+</html>
